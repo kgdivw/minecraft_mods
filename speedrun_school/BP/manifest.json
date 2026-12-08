@@ -1,0 +1,38 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Speedrun School Behavior Pack",
+        "description": "Zodra je spawnt staat er een megagrote speedrun-school: lokalen, een klas met het drakenplan, je eigen slaapkamer en een arena met de Ender Draak.",
+        "uuid": "17743825-a2d7-4a0c-a6bf-437d2af19274",
+        "version": [1, 0, 0],
+        "min_engine_version": [1, 21, 0]
+    },
+    "modules": [
+        {
+            "type": "data",
+            "uuid": "002793f6-b598-40f2-acaf-20f64d700079",
+            "version": [1, 0, 0]
+        },
+        {
+            "type": "script",
+            "uuid": "bb41acda-ef00-4cd6-99b9-2a3332983249",
+            "version": [1, 0, 0],
+            "language": "javascript",
+            "entry": "scripts/main.js"
+        }
+    ],
+    "dependencies": [
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.0.0"
+        },
+        {
+            "module_name": "@minecraft/server-ui",
+            "version": "2.0.0"
+        },
+        {
+            "uuid": "18fc8e5e-9fa1-4e6a-89f1-48d6c6ab0c40",
+            "version": [1, 0, 0]
+        }
+    ]
+}

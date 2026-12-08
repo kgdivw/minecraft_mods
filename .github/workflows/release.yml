@@ -160,6 +160,27 @@ jobs:
           mkdir -p build
           python3 scripts/generate_steen_wereld.py
 
+      - name: Create Speedrun School addon
+        run: |
+          mkdir -p build/speedrun_school
+          cp -r speedrun_school/BP build/speedrun_school/
+          cp -r speedrun_school/RP build/speedrun_school/
+          cd build/speedrun_school
+          zip -r ../SpeedrunSchool.mcaddon BP/ RP/
+
+      - name: Create Speedrun School mcpacks
+        run: |
+          mkdir -p build
+          cd speedrun_school/BP
+          zip -r ../../build/SpeedrunSchoolGedrag.mcpack .
+          cd ../RP
+          zip -r ../../build/SpeedrunSchoolTexturen.mcpack .
+
+      - name: Create Speedrun School world
+        run: |
+          mkdir -p build
+          python3 scripts/generate_school_wereld.py
+
       - name: Get short SHA
         id: sha
         run: echo "short_sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
@@ -278,6 +299,20 @@ jobs:
             - Ben je level 6? Sloop alle drie de mijnwerkers en je hebt gewonnen
             - Het spel start vanzelf; werkt er iets niet, doe `/function steen_test`
             - Makkelijkst: open `JeBentEenSteen.mcworld`, daar zit alles al in en aan
+
+            ### Speedrun School
+            - Je spawnt en er staat METEEN een megagrote speedrun-school voor je neus
+            - Zes lokalen: bos (hout), dorp (eten en bedden), mijn (ijzer en diamant),
+              klas (het drakenplan in 12 stappen op het schoolbord), nether (portaal,
+              goud en lava) en je eigen slaapkamer met bed en een kist vol eten
+            - Achteraan de school ligt de drakenarena: tik op de knop en de Ender Draak komt
+            - De klok loopt mee op je scherm; versla je hem, dan komt je tijd op het
+              scorebord naast je bed te staan (de vijf snelste tijden)
+            - Je krijgt elke race een zwaard, boog, pijlen, harnas en eten van school
+            - In je rugzak zit een Lesboek: tik erop voor het menu met het drakenplan,
+              de plattegrond, de tijden en de knop "start de drakenrace"
+            - `/function school` brengt je terug, `/function school_test` zegt of alles werkt
+            - Makkelijkst: open `SpeedrunSchool.mcworld`, daar zit alles al in en aan
           files: |
             build/BlauwePiglins.mcaddon
             build/NinjaMod.mcaddon
@@ -301,6 +336,10 @@ jobs:
             build/JeBentEenSteenGedrag.mcpack
             build/JeBentEenSteenTexturen.mcpack
             build/JeBentEenSteen.mcworld
+            build/SpeedrunSchool.mcaddon
+            build/SpeedrunSchoolGedrag.mcpack
+            build/SpeedrunSchoolTexturen.mcpack
+            build/SpeedrunSchool.mcworld
           prerelease: false
           draft: false
         env:
