@@ -23,6 +23,10 @@ import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
 //      z  64..118          D R A K E N A R E N A
 // ============================================================
 
+// Hoog dit op als de school er anders uit gaat zien: bestaande werelden
+// verbouwen hun school dan vanzelf op dezelfde plek.
+export const BOUW_VERSIE = 2;
+
 // ---- maten ----
 const SX1 = -36, SX2 = 36;      // buitenmuren van de school (x)
 const SZ1 = 2, SZ2 = 62;        // buitenmuren van de school (z)
@@ -72,6 +76,7 @@ const PALET = {
     bloem2: ["minecraft:dandelion", "minecraft:yellow_flower"],
     hooi: ["minecraft:hay_block"],
     kist: ["minecraft:chest"],
+    ton: ["minecraft:barrel"],
     oven: ["minecraft:furnace"],
     werkbank: ["minecraft:crafting_table"],
     boekenkast: ["minecraft:bookshelf"],
@@ -149,6 +154,19 @@ export function plekken(o) {
         scoreBorden: borden,
         recordBord: { x: o.x + 7, y: o.y + 4, z: o.z + 65 },
         bed: { x: o.x + 11, y: o.y + 1, z: o.z + 44 },
+        kluis: [
+            { x: o.x + 27, y: o.y + 1, z: o.z + 43 },
+            { x: o.x + 28, y: o.y + 1, z: o.z + 43 }
+        ],
+        meesters: [
+            { lokaal: 0, x: o.x - 9.5, y: o.y + 1, z: o.z + 14.5 },
+            { lokaal: 1, x: o.x - 8.5, y: o.y + 1, z: o.z + 34.5 },
+            { lokaal: 2, x: o.x - 9.5, y: o.y + 1, z: o.z + 53.5 },
+            { lokaal: 3, x: o.x + 22.5, y: o.y + 1, z: o.z + 5.5 },
+            { lokaal: 4, x: o.x + 11.5, y: o.y + 1, z: o.z + 34.5 },
+            { lokaal: 5, x: o.x + 17.5, y: o.y + 1, z: o.z + 53.5 },
+            { lokaal: 6, x: o.x + 3.5, y: o.y + 1, z: o.z + 67.5 }
+        ],
         slaapkamer: { x: o.x + 20.5, y: o.y + 1, z: o.z + 52.5 },
         klas: { x: o.x + 21.5, y: o.y + 1, z: o.z + 14.5 },
         arenaDoos: {
@@ -403,7 +421,7 @@ export function maakPlan(o) {
         ["minecraft:bucket", 2], ["minecraft:torch", 32], ["minecraft:cooked_beef", 8]
     ]);
     bordMuur(-9, 2, 46, "w", ["§8MIJN-LOKAAL", "IJzer = harnas", "Diamant =", "een zwaard!"]);
-    bordGrond(-11, 1, 49, "z", ["§lOBSIDIAAN", "Giet water op", "lava en hak het", "met ijzer+"]);
+    bordGrond(-11, 1, 49, "z", ["§lOBSIDIAAN", "Giet water op", "lava. Hakken", "kan met diamant"]);
 
     // --------------------------------------------------
     //  7. HET KLASLOKAAL (rechts voor)
@@ -494,10 +512,12 @@ export function maakPlan(o) {
         zet(RX1 + 2, PLAFOND, z, "licht");
         zet(RX2 - 2, PLAFOND, z, "licht");
     }
-    vul(9, 1, 43, 25, 1, 48, "tapijt");
-    // het bed staat tegen de muur, met je kist ernaast
-    zet(11, 1, 44, "bed", { direction: 2, head_piece_bit: false });
-    zet(11, 1, 43, "bed", { direction: 2, head_piece_bit: true });
+    vul(9, 1, 43, 29, 1, 48, "tapijt");
+    // vijf bedden naast elkaar tegen de muur, met je kist ernaast
+    for (const bx of [11, 15, 18, 21, 24]) {
+        zet(bx, 1, 44, "bed", { direction: 2, head_piece_bit: false });
+        zet(bx, 1, 43, "bed", { direction: 2, head_piece_bit: true });
+    }
     zet(10, 1, 43, "boekenkast");
     zet(10, 2, 43, "lantaarn");
     kist(13, 1, 43, "z", [
@@ -512,6 +532,11 @@ export function maakPlan(o) {
     for (let i = 0; i < 5; i++) {
         bordMuur(15 + i * 2, 3, 43, "z", ["§7" + (i + 1) + ".", "§8- - -", "", ""]);
     }
+    // het kluisje: tijdens de speedrun liggen je spullen hier
+    zet(27, 1, 43, "ton", { facing_direction: 1 });
+    zet(28, 1, 43, "ton", { facing_direction: 1 });
+    bordMuur(27, 2, 43, "z", ["§6KLUISJE", "Tijdens de", "speedrun zitten", "je spullen hier"]);
+    bordMuur(28, 2, 43, "z", ["", "Na de race", "haal je ze", "er weer uit"]);
     vul(27, 1, 50, 34, 1, 50, "boekenkast");
     zet(30, 1, 55, "werkbank");
     zet(32, 1, 55, "oven");
@@ -555,10 +580,10 @@ export function maakPlan(o) {
     vul(-2, 1, 66, 2, 1, 66, "obsi");
     zet(0, 2, 66, "obsi");
     zet(0, 3, 66, "knop", { facing_direction: 1 });
-    bordMuur(-7, 4, 65, "z", ["§5§lDRAKENARENA", "Tik op de KNOP", "en de draak", "komt eraan!"]);
+    bordMuur(-7, 4, 65, "z", ["§5§lSPEEDRUN", "Tik op de KNOP:", "je start in de", "gewone wereld"]);
     bordMuur(7, 4, 65, "z", ["§eRECORD", "§8nog niemand", "", ""]);
-    bordMuur(-9, 3, 65, "z", ["§lREGELS", "1. klok loopt", "2. draak dood", "   = klaar!"]);
-    bordMuur(9, 3, 65, "z", ["§lSPULLEN", "Je krijgt een", "zwaard, boog en", "eten van school"]);
+    bordMuur(-9, 3, 65, "z", ["§lREGELS", "Lege handen,", "klok loopt tot", "de draak dood"]);
+    bordMuur(9, 3, 65, "z", ["§lJE SPULLEN", "gaan in je", "kluisje naast", "je bed"]);
 
     return ops;
 }

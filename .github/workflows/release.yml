@@ -304,14 +304,16 @@ jobs:
             - Je spawnt en er staat METEEN een megagrote speedrun-school voor je neus
             - Zes lokalen: bos (hout), dorp (eten en bedden), mijn (ijzer en diamant),
               klas (het drakenplan in 12 stappen op het schoolbord), nether (portaal,
-              goud en lava) en je eigen slaapkamer met bed en een kist vol eten
-            - Achteraan de school ligt de drakenarena: tik op de knop en de Ender Draak komt
-            - De klok loopt mee op je scherm; versla je hem, dan komt je tijd op het
-              scorebord naast je bed te staan (de vijf snelste tijden)
-            - Je krijgt elke race een zwaard, boog, pijlen, harnas en eten van school
-            - In je rugzak zit een Lesboek: tik erop voor het menu met het drakenplan,
-              de plattegrond, de tijden en de knop "start de drakenrace"
+              goud en lava) en een slaapkamer met vijf bedden en een kist vol eten
+            - In elk lokaal staat een meester: tik op hem en hij legt alles uit
+            - Tik op de knop in de arena en de speedrun begint: je spullen gaan in je
+              kluisje, je start met lege handen ergens in de gewone wereld en de klok loopt
+            - Versla de Ender Draak in de End en de klok stopt; de vijf snelste tijden
+              staan op het scorebord naast de bedden
+            - Oefenen tegen de draak kan ook, in de arena (telt niet mee)
+            - In je rugzak zit een Lesboek met het menu
             - `/function school` brengt je terug, `/function school_test` zegt of alles werkt
+            - Heb je de school al? Die wordt vanzelf verbouwd zodra je de wereld opent
             - Makkelijkst: open `SpeedrunSchool.mcworld`, daar zit alles al in en aan
           files: |
             build/BlauwePiglins.mcaddon

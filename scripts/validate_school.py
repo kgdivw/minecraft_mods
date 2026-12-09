@@ -97,6 +97,19 @@ def haakjes(pad):
         zeg(True, "%s: haakjes kloppen" % os.path.basename(pad))
 
 
+def echte_parse(pad):
+    """Als esprima er is (pip install esprima) lezen we de javascript echt in."""
+    try:
+        import esprima
+    except ImportError:
+        return
+    try:
+        esprima.parseModule(io.open(pad, encoding="utf-8").read())
+        zeg(True, "%s: esprima leest het foutloos" % os.path.basename(pad))
+    except Exception as e:
+        zeg(False, "%s: javascript-fout: %s" % (os.path.basename(pad), e))
+
+
 def palet_check():
     pad = os.path.join(MOD, "BP", "scripts", "school.js")
     s = io.open(pad, encoding="utf-8").read()
@@ -190,7 +203,25 @@ def losse_eindjes():
     school = io.open(os.path.join(MOD, "BP", "scripts", "school.js"), encoding="utf-8").read()
     for naam in re.findall(r"import \{([^}]*)\} from \"\./school\.js\"", main)[0].split(","):
         naam = naam.strip()
-        zeg(("export function " + naam) in school, "school.js exporteert '%s'" % naam)
+        zeg(("export function " + naam) in school or ("export const " + naam) in school,
+            "school.js exporteert '%s'" % naam)
+    meesters = io.open(os.path.join(MOD, "BP", "scripts", "meesters.js"), encoding="utf-8").read()
+    zeg("export const MEESTERS" in meesters, "meesters.js exporteert MEESTERS")
+    aantal_meesters = meesters.count("naam: \"Meester")
+    plekjes = len(re.findall(r"\{ lokaal: \d", school))
+    zeg(aantal_meesters == plekjes == 7, "7 meesters met uitleg en 7 plekjes in de school (%d/%d)" % (aantal_meesters, plekjes))
+    ent = json.load(io.open(os.path.join(MOD, "BP", "entities", "meester.json"), encoding="utf-8"))
+    events = ent["minecraft:entity"]["events"]
+    for i in range(plekjes):
+        zeg(("school:kleur_%d" % i) in events, "meester heeft event school:kleur_%d" % i)
+    rc = json.load(io.open(os.path.join(MOD, "RP", "render_controllers", "meester.render_controllers.json"), encoding="utf-8"))
+    huiden = rc["render_controllers"]["controller.render.school_meester"]["arrays"]["textures"]["Array.skins"]
+    client = json.load(io.open(os.path.join(MOD, "RP", "entity", "meester.entity.json"), encoding="utf-8"))
+    tex = client["minecraft:client_entity"]["description"]["textures"]
+    for h in huiden:
+        sleutel = h.split(".")[1]
+        zeg(sleutel in tex and os.path.exists(os.path.join(MOD, "RP", tex[sleutel] + ".png")),
+            "meester-skin %s bestaat" % sleutel)
     # het item dat main.js uitdeelt moet echt bestaan
     item = json.load(io.open(os.path.join(MOD, "BP", "items", "lesboek.json"), encoding="utf-8"))
     ident = item["minecraft:item"]["description"]["identifier"]
@@ -206,8 +237,9 @@ def losse_eindjes():
 
 def main():
     json_check()
-    for f in ("main.js", "school.js"):
+    for f in ("main.js", "school.js", "meesters.js"):
         haakjes(os.path.join(MOD, "BP", "scripts", f))
+        echte_parse(os.path.join(MOD, "BP", "scripts", f))
     palet_check()
     borden_check()
     uuid_check()

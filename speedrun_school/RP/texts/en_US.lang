@@ -1,2 +1,4 @@
 item.school:lesboek.name=Speedrun School Workbook
 pack.name=Speedrun School
+entity.school:meester.name=Teacher
+item.spawn_egg.entity.school:meester.name=Teacher

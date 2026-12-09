@@ -29,44 +29,59 @@ lokalen:
 | **Mijn** (links achter) | Een echte mijngang vol kolen, ijzer, goud, redstone en diamant. Met lava en een bak water om obsidiaan te maken. |
 | **Klas** (rechts voor) | Het schoolbord met **het drakenplan in 12 stappen**, plus schoolbankjes. |
 | **Nether** (rechts midden) | Een nether-fort hoekje met een obsidiaan portaal dat jij zelf mag aansteken, goud om mee te ruilen en lava achter tralies. |
-| **Slaapkamer** (rechts achter) | Jouw bed, een kist vol eten, en het scorebord met je snelste tijden. |
+| **Slaapkamer** (rechts achter) | Vijf bedden, een kist vol eten, het kluisje (twee tonnen) en het scorebord met de snelste tijden. |
 
-Helemaal achteraan ligt de **drakenarena**: 69 bij 55 blokken en 34 hoog, helemaal
-van end-steen en obsidiaan. Dat zijn precies de blokken waar de Ender Draak niet
-doorheen kan slaan, dus hij sloopt je school niet.
+In elk lokaal staat een **meester** (Bas, Dirk, Mo, Kees, Nico en Sam) die je tikt
+voor uitleg over dat lokaal. Meester Kees in de klas legt het hele drakenplan uit.
 
-## De drakenrace
+Helemaal achteraan ligt de **arena**: 69 bij 55 blokken en 34 hoog, helemaal van
+end-steen en obsidiaan. Daar staat de startknop van de speedrun en meester Ruben,
+die de klok bijhoudt.
+
+## De speedrun
 
 Tik op de knop op het obsidiaan zuiltje net binnen de arena (of kies
-*Start de drakenrace* in je lesboek):
+*Start de speedrun* in je lesboek, of bij meester Ruben):
 
-1. Je krijgt een diamanten zwaard, boog, 64 pijlen, een ijzeren harnas en eten.
-2. Er wordt afgeteld: 3 - 2 - 1 - GO!
-3. De Ender Draak verschijnt boven het podium in het midden.
-4. Op je scherm loopt de klok. Vliegt de draak de arena uit? Dan zet de school hem
-   weer terug.
-5. Versla je hem, dan komt je tijd op het scorebord naast je bed. Alleen de vijf
-   snelste tijden blijven staan.
+1. Al je spullen gaan in je kluisje in de slaapkamer (je lesboek houd je).
+2. Je wordt ergens in de **gewone wereld** neergezet, 300 tot 600 blokken van
+   school, met lege handen. Net als een nieuwe wereld.
+3. Er wordt afgeteld: 3 - 2 - 1 - GO! De klok loopt op je scherm.
+4. Hout, ijzer, Nether, blazes, ogen van ender, stronghold, de End...
+5. Versla de Ender Draak in de End: dan stopt de klok en komt je tijd op het
+   scorebord naast de bedden. De vijf snelste tijden blijven staan.
 
-Ga je dood tijdens de race? Dan stopt de klok, verdwijnt de draak, en kun je het
-gewoon opnieuw proberen.
+Ga je dood? Dan loopt de klok door, net als bij een echte speedrun. Sluit je de
+wereld af, dan pauzeert de klok en loopt hij verder als je terugkomt. Stoppen kan
+met je lesboek.
+
+**Oefenen tegen de draak**: kies *Oefen tegen de draak* in je lesboek. Dan krijg je
+een zwaard, boog en eten en komt er een oefendraak in de arena. Dat telt niet mee
+voor het scorebord.
 
 ## Het lesboek
 
 In je rugzak zit een **Lesboek**. Tik ermee voor het menu:
 
 - Breng me naar school
-- Start de drakenrace
+- Start de speedrun / Stop mijn speedrun
+- Oefen tegen de draak
 - Snelste tijden
 - Het drakenplan (de 12 stappen)
 - Waar is welk lokaal? (de plattegrond)
+
+## Een oudere school
+
+Staat de school al in je wereld van een eerdere versie? Dan wordt hij vanzelf op
+dezelfde plek verbouwd zodra je de wereld opent. De kisten in de school worden
+daarbij opnieuw gevuld; de tijden op het scorebord blijven bewaard.
 
 ## Commando's
 
 | Commando | Wat het doet |
 | --- | --- |
 | `/function school` | Teleporteert je naar het voorplein |
-| `/function school_race` | Start meteen een drakenrace |
+| `/function school_race` | Start meteen een speedrun |
 | `/function school_scores` | Zet de snelste tijden in de chat |
 | `/function school_bouw` | Bouwt de school opnieuw, op de plek waar jij staat |
 | `/function school_test` | Zelftest: zegt of alles draait en wat er klaarstaat |
@@ -81,7 +96,12 @@ wat de laatste foutmelding was.
   daarin, en de school wordt in stukjes gebouwd (een paar duizend blokken per tik)
   zodat het spel niet vastloopt. Elk blok heeft reserve-namen, want Bedrock
   hernoemt blokken nog wel eens.
-- `BP/scripts/main.js` — het spel: de klok, de draak, het scorebord en het menu.
+- `BP/scripts/main.js` — het spel: de speedrun-klok, het kluisje, de oefendraak, het
+  scorebord, de meesters en het menu.
+- `BP/scripts/meesters.js` — wat elke meester vertelt.
+- `BP/entities/meester.json` + `RP/entity/meester.entity.json` — de meester zelf:
+  staat stil, kan niet stuk, en kiest zijn kleur met `query.variant`.
+- `scripts/generate_school_meesters.py` — tekent de zeven meester-skins.
 - `BP/functions/*.mcfunction` — de commando's. Die zetten een score die `main.js`
   uitleest (een mcfunction kan geen script aanroepen).
 - `scripts/generate_school_texturen.py` — tekent het lesboek en de pakket-icoontjes.
