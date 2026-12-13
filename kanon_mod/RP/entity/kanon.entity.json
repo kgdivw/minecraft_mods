@@ -1,0 +1,32 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "kanon:kanon",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/kanon"
+            },
+            "geometry": {
+                "default": "geometry.kanon"
+            },
+            "render_controllers": [
+                "controller.render.kanon"
+            ],
+            "spawn_egg": {
+                "base_color": "#3A3D42",
+                "overlay_color": "#8A5A2B"
+            },
+            "animations": {
+                "richten": "animation.kanon.richten"
+            },
+            "scripts": {
+                "animate": [
+                    "richten"
+                ]
+            }
+        }
+    }
+}

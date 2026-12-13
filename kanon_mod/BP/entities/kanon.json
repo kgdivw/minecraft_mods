@@ -1,0 +1,61 @@
+{
+    "format_version": "1.20.0",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "kanon:kanon",
+            "is_spawnable": true,
+            "is_summonable": true,
+            "is_experimental": false,
+            "properties": {
+                "kanon:hoek": {
+                    "type": "float",
+                    "range": [-10.0, 80.0],
+                    "default": 20.0,
+                    "client_sync": true
+                },
+                "kanon:geladen": {
+                    "type": "bool",
+                    "default": false,
+                    "client_sync": true
+                }
+            }
+        },
+        "components": {
+            "minecraft:type_family": {
+                "family": ["kanon", "inanimate"]
+            },
+            "minecraft:collision_box": {
+                "width": 1.2,
+                "height": 1.0
+            },
+            "minecraft:health": {
+                "value": 100,
+                "max": 100
+            },
+            "minecraft:damage_sensor": {
+                "triggers": [
+                    {
+                        "deals_damage": false
+                    }
+                ]
+            },
+            "minecraft:physics": {},
+            "minecraft:pushable": {
+                "is_pushable": false,
+                "is_pushable_by_piston": false
+            },
+            "minecraft:knockback_resistance": {
+                "value": 1.0
+            },
+            "minecraft:movement": {
+                "value": 0.0
+            },
+            "minecraft:persistent": {},
+            "minecraft:fire_immune": {},
+            "minecraft:nameable": {},
+            "minecraft:loot": {
+                "table": "loot_tables/empty.json"
+            }
+        }
+    }
+}

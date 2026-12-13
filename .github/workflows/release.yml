@@ -181,6 +181,22 @@ jobs:
           mkdir -p build
           python3 scripts/generate_school_wereld.py
 
+      - name: Create Kanon Mod addon
+        run: |
+          mkdir -p build/kanon_mod
+          cp -r kanon_mod/BP build/kanon_mod/
+          cp -r kanon_mod/RP build/kanon_mod/
+          cd build/kanon_mod
+          zip -r ../KanonMod.mcaddon BP/ RP/
+
+      - name: Create Kanon Mod mcpacks
+        run: |
+          mkdir -p build
+          cd kanon_mod/BP
+          zip -r ../../build/KanonModGedrag.mcpack .
+          cd ../RP
+          zip -r ../../build/KanonModTexturen.mcpack .
+
       - name: Get short SHA
         id: sha
         run: echo "short_sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
@@ -315,6 +331,15 @@ jobs:
             - `/function school` brengt je terug, `/function school_test` zegt of alles werkt
             - Heb je de school al? Die wordt vanzelf verbouwd zodra je de wereld opent
             - Makkelijkst: open `SpeedrunSchool.mcworld`, daar zit alles al in en aan
+
+            ### Kanon Mod
+            - Je krijgt meteen een kanon, 16 bommen en de rode LANCEERKNOP
+            - Klik met het kanon en hij staat voor je neus
+            - Klik met een bom op het kanon: de bom gaat erin
+            - Groene lijntjes laten zien waar de bom landt; kijk ergens heen en het kanon draait mee
+            - Druk op de LANCEERKNOP en de bom vliegt precies over de lijntjes. BOEM!
+            - Sluipen + knop = kracht wisselen (zacht, normaal, heel ver)
+            - Sluipen + kanon slaan = kanon oppakken; nieuwe spullen met `/function kanon`
           files: |
             build/BlauwePiglins.mcaddon
             build/NinjaMod.mcaddon
@@ -342,6 +367,9 @@ jobs:
             build/SpeedrunSchoolGedrag.mcpack
             build/SpeedrunSchoolTexturen.mcpack
             build/SpeedrunSchool.mcworld
+            build/KanonMod.mcaddon
+            build/KanonModGedrag.mcpack
+            build/KanonModTexturen.mcpack
           prerelease: false
           draft: false
         env:

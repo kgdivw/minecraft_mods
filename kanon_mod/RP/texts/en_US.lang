@@ -1,0 +1,6 @@
+entity.kanon:kanon.name=Kanon
+entity.kanon:bom_vlieg.name=Bom
+item.spawn_egg.entity.kanon:kanon.name=Spawn Kanon
+item.kanon:kanon.name=Kanon
+item.kanon:bom.name=Bom
+item.kanon:lanceerknop.name=LANCEERKNOP

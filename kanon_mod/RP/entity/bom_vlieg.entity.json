@@ -1,0 +1,28 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "kanon:bom_vlieg",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/bom"
+            },
+            "geometry": {
+                "default": "geometry.kanon_bom"
+            },
+            "render_controllers": [
+                "controller.render.default"
+            ],
+            "animations": {
+                "draaien": "animation.kanon.bom_draaien"
+            },
+            "scripts": {
+                "animate": [
+                    "draaien"
+                ]
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "resource_pack_name": "Kanon Mod",
+    "texture_name": "atlas.items",
+    "texture_data": {
+        "kanon_kanon": {
+            "textures": "textures/items/kanon"
+        },
+        "kanon_bom": {
+            "textures": "textures/items/bom"
+        },
+        "kanon_lanceerknop": {
+            "textures": "textures/items/lanceerknop"
+        }
+    }
+}

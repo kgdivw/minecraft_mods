@@ -1,0 +1,217 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.kanon",
+                "texture_width": 128,
+                "texture_height": 64,
+                "visible_bounds_width": 4,
+                "visible_bounds_height": 3,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "kanon",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
+                    "name": "onderstel",
+                    "parent": "kanon",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -5,
+                                4,
+                                -8
+                            ],
+                            "size": [
+                                10,
+                                4,
+                                16
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -1,
+                                1,
+                                6
+                            ],
+                            "size": [
+                                2,
+                                3,
+                                6
+                            ],
+                            "uv": [
+                                100,
+                                24
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "wielen",
+                    "parent": "kanon",
+                    "pivot": [
+                        0,
+                        5,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                5,
+                                0,
+                                -5
+                            ],
+                            "size": [
+                                2,
+                                10,
+                                10
+                            ],
+                            "uv": [
+                                56,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -7,
+                                0,
+                                -5
+                            ],
+                            "size": [
+                                2,
+                                10,
+                                10
+                            ],
+                            "uv": [
+                                56,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -7,
+                                4,
+                                -1
+                            ],
+                            "size": [
+                                14,
+                                2,
+                                2
+                            ],
+                            "uv": [
+                                84,
+                                34
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "loop",
+                    "parent": "kanon",
+                    "pivot": [
+                        0,
+                        10,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -3,
+                                7,
+                                -18
+                            ],
+                            "size": [
+                                6,
+                                6,
+                                24
+                            ],
+                            "uv": [
+                                0,
+                                24
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                6,
+                                -20
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                2
+                            ],
+                            "uv": [
+                                64,
+                                24
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                6,
+                                4
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                3
+                            ],
+                            "uv": [
+                                64,
+                                40
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "bom_in_loop",
+                    "parent": "loop",
+                    "pivot": [
+                        0,
+                        10,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -2.5,
+                                7.5,
+                                -22.5
+                            ],
+                            "size": [
+                                5,
+                                5,
+                                5
+                            ],
+                            "uv": [
+                                88,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

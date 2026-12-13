@@ -1,0 +1,29 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.kanon.richten": {
+            "loop": true,
+            "bones": {
+                "loop": {
+                    "rotation": [
+                        "-query.property('kanon:hoek')",
+                        0,
+                        0
+                    ]
+                }
+            }
+        },
+        "animation.kanon.bom_draaien": {
+            "loop": true,
+            "bones": {
+                "bom": {
+                    "rotation": [
+                        "query.life_time * 720",
+                        "query.life_time * 300",
+                        0
+                    ]
+                }
+            }
+        }
+    }
+}

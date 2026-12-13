@@ -1,0 +1,24 @@
+{
+    "format_version": "1.20.50",
+    "minecraft:item": {
+        "description": {
+            "identifier": "kanon:kanon",
+            "menu_category": {
+                "category": "items"
+            }
+        },
+        "components": {
+            "minecraft:max_stack_size": 4,
+            "minecraft:icon": {
+                "texture": "kanon_kanon"
+            },
+            "minecraft:display_name": {
+                "value": "item.kanon:kanon.name"
+            },
+            "minecraft:use_modifiers": {
+                "use_duration": 0.1,
+                "movement_modifier": 1.0
+            }
+        }
+    }
+}
