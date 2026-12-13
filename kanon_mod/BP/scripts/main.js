@@ -4,7 +4,8 @@ import { world, system, ItemStack } from "@minecraft/server";
 //  KANON MOD
 //
 //  1. Zet een KANON neer (klik met het kanon-item).
-//  2. Klik op het kanon met een BOM: de bom gaat erin.
+//  2. Tik op het kanon (of gebruik een BOM vlak ernaast):
+//     de bom gaat erin.
 //  3. Er komen groene LIJNTJES uit het kanon. Die laten zien
 //     waar de bom gaat landen. Kijk ergens anders heen en het
 //     kanon draait mee, en de lijntjes ook.
@@ -491,6 +492,20 @@ function drukOpKnop(speler) {
     }
 }
 
+// Bom gebruikt zonder precies op het kanon te mikken: laad het dichtstbijzijnde lege kanon.
+function bomGebruikt(speler) {
+    const kanon = dichtsteKanon(speler, 5, (k) => !isGeladen(k));
+    if (kanon) {
+        laad(kanon, speler);
+        return;
+    }
+    if (dichtsteKanon(speler, 5)) {
+        zeg(speler, "§eHet kanon is al geladen! Druk op de §cLANCEERKNOP§e.");
+    } else {
+        zeg(speler, "§eGa vlak bij een kanon staan en gebruik dan de bom.");
+    }
+}
+
 // ------------------------------------------------------------
 //  Startpakket
 // ------------------------------------------------------------
@@ -510,11 +525,12 @@ world.afterEvents.itemUse.subscribe((ev) => {
     const speler = ev.source;
     const item = ev.itemStack;
     if (!speler || !item) return;
-    if (item.typeId !== KNOP && item.typeId !== KANON_ITEM) return;
+    if (item.typeId !== KNOP && item.typeId !== KANON_ITEM && item.typeId !== BOM_ITEM) return;
     system.run(() => {
         try {
             if (teSnel(speler)) return;
             if (item.typeId === KNOP) drukOpKnop(speler);
+            else if (item.typeId === BOM_ITEM) bomGebruikt(speler);
             else zetKanonNeer(speler);
         } catch (e) {
             zeg(speler, "§cKanon Mod fout: " + e);
@@ -522,19 +538,41 @@ world.afterEvents.itemUse.subscribe((ev) => {
     });
 });
 
+function inHand(speler) {
+    const inv = inventaris(speler);
+    if (!inv) return "";
+    try {
+        const it = inv.getItem(speler.selectedSlotIndex);
+        return it ? it.typeId : "";
+    } catch (e) {
+        return "";
+    }
+}
+
+// Tikken, klikken of slaan op het kanon (op een tablet is een tik vaak een "slag").
+//   sluipen               -> kanon oppakken
+//   knop in je hand       -> lanceren (als hij geladen is)
+//   al het andere         -> een bom erin (uit je hand of uit je rugzak)
+function tikOpKanon(speler, kanon) {
+    if (teSnel(speler)) return;
+    if (speler.isSneaking) {
+        pakKanonOp(kanon, speler);
+        return;
+    }
+    if (isGeladen(kanon)) {
+        if (inHand(speler) === KNOP) lanceer(kanon, speler);
+        else zeg(speler, "§eHet kanon is al geladen! Druk op de §cLANCEERKNOP§e.");
+        return;
+    }
+    laad(kanon, speler);
+}
+
 world.afterEvents.playerInteractWithEntity.subscribe((ev) => {
     const speler = ev.player;
     const doel = ev.target;
     if (!speler || !doel || doel.typeId !== KANON) return;
-    const inHand = ev.itemStack ? ev.itemStack.typeId : "";
     system.run(() => {
-        try {
-            if (teSnel(speler)) return;
-            if (inHand === KNOP && isGeladen(doel)) lanceer(doel, speler);
-            else laad(doel, speler);
-        } catch (e) {
-            zeg(speler, "§cKanon Mod fout: " + e);
-        }
+        try { tikOpKanon(speler, doel); } catch (e) { zeg(speler, "§cKanon Mod fout: " + e); }
     });
 });
 
@@ -543,10 +581,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
     const doel = ev.hitEntity;
     if (!speler || !doel || speler.typeId !== "minecraft:player" || doel.typeId !== KANON) return;
     system.run(() => {
-        try {
-            if (speler.isSneaking) pakKanonOp(doel, speler);
-            else balk(speler, "§fSluip en sla om het kanon op te pakken");
-        } catch (e) { }
+        try { tikOpKanon(speler, doel); } catch (e) { zeg(speler, "§cKanon Mod fout: " + e); }
     });
 });
 

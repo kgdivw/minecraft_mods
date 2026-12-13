@@ -4,19 +4,19 @@
         "name": "Kanon Mod Behavior Pack",
         "description": "Stop een bom in het kanon, mik met de lijntjes en druk op de LANCEERKNOP!",
         "uuid": "7ef9af97-28c5-4513-bc65-d6290b92fbb9",
-        "version": [1, 0, 0],
+        "version": [1, 0, 1],
         "min_engine_version": [1, 21, 0]
     },
     "modules": [
         {
             "type": "data",
             "uuid": "e2ee36de-99e8-4664-bd56-4e20e5543249",
-            "version": [1, 0, 0]
+            "version": [1, 0, 1]
         },
         {
             "type": "script",
             "uuid": "675aba7f-b1f5-48e5-b372-264b08fd229f",
-            "version": [1, 0, 0],
+            "version": [1, 0, 1],
             "language": "javascript",
             "entry": "scripts/main.js"
         }
@@ -28,7 +28,7 @@
         },
         {
             "uuid": "039b1ac2-98d5-4843-a3d3-cda5c9469547",
-            "version": [1, 0, 0]
+            "version": [1, 0, 1]
         }
     ]
 }

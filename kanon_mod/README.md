@@ -8,7 +8,8 @@ grote rode **LANCEERKNOP**.
 1. Kom de wereld in: je krijgt meteen een **kanon**, **16 bommen** en de
    **LANCEERKNOP**.
 2. Klik met het **kanon** in je hand: het kanon staat voor je neus.
-3. Klik met een **bom** op het kanon: de bom gaat erin (je ziet hem in de loop).
+3. **Tik op het kanon** (of gebruik een **bom** vlak naast het kanon): de bom gaat erin
+   (je ziet hem in de loop). De bom mag ook gewoon in je rugzak zitten.
 4. Nu komen er **groene lijntjes** uit het kanon. Die laten precies zien waar de bom
    heen vliegt. Bij het vurige rondje landt hij.
    Kijk ergens anders heen en het kanon draait mee: omhoog kijken = hoger schieten.
@@ -17,7 +18,7 @@ grote rode **LANCEERKNOP**.
 ## Extra
 
 - **Kracht wisselen:** sluipen + lanceerknop gebruiken (zacht, normaal, heel ver).
-- **Kanon oppakken:** sluipen + het kanon slaan.
+- **Kanon oppakken:** sluipen + op het kanon tikken.
 - **Meer bommen maken:** 1 buskruit + 1 ijzer = 4 bommen.
 - **Kanon maken:** 5 ijzer + 1 buskruit (`III` / `IBI`).
 - **Lanceerknop maken:** 1 redstone + 1 stenen knop.

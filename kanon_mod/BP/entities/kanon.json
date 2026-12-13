@@ -9,7 +9,10 @@
             "properties": {
                 "kanon:hoek": {
                     "type": "float",
-                    "range": [-10.0, 80.0],
+                    "range": [
+                        -10.0,
+                        80.0
+                    ],
                     "default": 20.0,
                     "client_sync": true
                 },
@@ -22,7 +25,10 @@
         },
         "components": {
             "minecraft:type_family": {
-                "family": ["kanon", "inanimate"]
+                "family": [
+                    "kanon",
+                    "inanimate"
+                ]
             },
             "minecraft:collision_box": {
                 "width": 1.2,
@@ -55,6 +61,38 @@
             "minecraft:nameable": {},
             "minecraft:loot": {
                 "table": "loot_tables/empty.json"
+            },
+            "minecraft:interact": {
+                "interactions": [
+                    {
+                        "on_interact": {
+                            "filters": {
+                                "test": "is_family",
+                                "subject": "other",
+                                "value": "player"
+                            },
+                            "event": "kanon:klik",
+                            "target": "self"
+                        },
+                        "interact_text": "Bom erin"
+                    }
+                ]
+            }
+        },
+        "component_groups": {
+            "kanon:klik": {
+                "minecraft:mark_variant": {
+                    "value": 1
+                }
+            }
+        },
+        "events": {
+            "kanon:klik": {
+                "add": {
+                    "component_groups": [
+                        "kanon:klik"
+                    ]
+                }
             }
         }
     }

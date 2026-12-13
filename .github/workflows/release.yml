@@ -335,11 +335,11 @@ jobs:
             ### Kanon Mod
             - Je krijgt meteen een kanon, 16 bommen en de rode LANCEERKNOP
             - Klik met het kanon en hij staat voor je neus
-            - Klik met een bom op het kanon: de bom gaat erin
+            - Tik op het kanon (of gebruik een bom ernaast): de bom gaat erin
             - Groene lijntjes laten zien waar de bom landt; kijk ergens heen en het kanon draait mee
             - Druk op de LANCEERKNOP en de bom vliegt precies over de lijntjes. BOEM!
             - Sluipen + knop = kracht wisselen (zacht, normaal, heel ver)
-            - Sluipen + kanon slaan = kanon oppakken; nieuwe spullen met `/function kanon`
+            - Sluipen + op het kanon tikken = kanon oppakken; nieuwe spullen met `/function kanon`
           files: |
             build/BlauwePiglins.mcaddon
             build/NinjaMod.mcaddon
