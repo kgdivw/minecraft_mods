@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "pk:dorpsgolem",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/pk_dorpsgolem"
+      },
+      "geometry": {
+        "default": "geometry.pk_golem"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#CEC8BE",
+        "overlay_color": "#3860B4"
+      },
+      "animations": {
+        "lopen": "animation.pk.lopen",
+        "kijken": "animation.pk.kijken",
+        "slaan": "animation.pk.golemslaan",
+        "richten": "animation.pk.richten",
+        "buigen": "animation.pk.buigen",
+        "dansen": "animation.pk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

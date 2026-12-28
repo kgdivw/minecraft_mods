@@ -26,13 +26,14 @@ import { WETTEN, TOVERWOORDEN, MAX_EIGEN, MAX_LETTERS, standaardWetten, maakNetj
 //              koning_aanval, koning_verdedig, koning_test
 // ============================================================
 
-const VERSIE = "1.0.0";
+const VERSIE = "1.0.1";
 const SCEPTER = "pk:scepter", MANTEL = "pk:mantel", BIJL = "pk:bijl";
 const SMARAGD = "minecraft:emerald";
 const BEWAAR = "pk:rijk";
 const T_LEGER = "pk_leger", T_WILD = "pk_wild", T_VOLGT = "pk_volgt", T_WACHT = "pk_wacht", T_VIJAND = "pk_vijand";
 const DORP_AFSTAND = 130;
 const MAX_LEGER = 30;
+const GOLEM_NIVEAU = 10;   // vanaf dit niveau heeft het dorp eigen golems
 
 // Gewone Minecraft-pillagers worden vriendelijk: we ruilen ze om.
 const OMRUILEN = {
@@ -668,6 +669,7 @@ function trekTenStrijde(dit) {
 function startVerdediging(p) {
     if (slag || bezig || !R) return;
     if (R.wetten.oorlog === 0) { p.sendMessage("§cHet is vrede. Verander eerst de wet."); return; }
+    if (R.wetten.bezoek === 0) { p.sendMessage("§cVolgens jouw wet mag niemand het kasteel aanvallen. Verander eerst de wet."); return; }
     beslissing = null;
     if (!thuis(p)) naarKasteel(p);
     const dit = slag = { soort: "verdediging", fase: "wacht", koning: p.name, golf: 0, golven: R.niveau >= 4 ? 3 : 2, levend: new Set(), sec: 0 };
@@ -680,11 +682,22 @@ function startVerdediging(p) {
     system.runTimeout(() => { if (slag === dit) volgendeGolf(); }, 140);
 }
 /** Wie er in een golf meedoet. Elk niveau komen er een paar bij. */
-function golfLijst(niveau, golf, laatste) {
+function golfLijst(niveau, golf, laatste, golems) {
     const n = Math.min(niveau, 10), half = Math.floor(n / 2);
-    if (laatste) return { burgemeester: 1, dorpsridder: 1 + half, boogschutter: Math.min(1 + half, 4) };
-    if (golf === 1) return { boer: Math.min(3 + n, 9), boogschutter: Math.min(half, 3) };
-    return { boer: Math.min(2 + half, 6), boogschutter: Math.min(1 + half, 4), dorpsridder: Math.min(half, 4) };
+    if (laatste) return { burgemeester: 1, dorpsridder: 1 + half, boogschutter: Math.min(1 + half, 4), dorpsgolem: golems };
+    if (golf === 1) return { boer: Math.min(3 + n, 9), boogschutter: Math.min(half, 3), dorpsgolem: golems };
+    return { boer: Math.min(2 + half, 6), boogschutter: Math.min(1 + half, 4), dorpsridder: Math.min(half, 4), dorpsgolem: golems };
+}
+/**
+ * Hoeveel golems vechten er mee in elke golf?
+ * In het dorp: vanaf niveau 10 altijd (1, vanaf 13 twee, vanaf 16 drie).
+ * Bij jouw kasteel: alleen als de wet zegt dat ze mogen komen, maar dan
+ * ook al op een lager niveau (eentje).
+ */
+function aantalGolems(soort) {
+    const n = R.niveau >= GOLEM_NIVEAU ? Math.min(3, 1 + Math.floor((R.niveau - GOLEM_NIVEAU) / 3)) : 0;
+    if (soort === "aanval") return n;
+    return R.wetten.bezoek === 2 ? Math.max(1, n) : 0;
 }
 function volgendeGolf() {
     slag.golf++;
@@ -693,7 +706,7 @@ function volgendeGolf() {
     slag.levend.clear();
     const aanval = slag.soort === "aanval";
     const plekken = aanval ? Dorp.plekken(R.dorp).vijand : Kasteel.plekken(R.o).aanvalStart;
-    const lijst = golfLijst(R.niveau, slag.golf, slag.golf === slag.golven);
+    const lijst = golfLijst(R.niveau, slag.golf, slag.golf === slag.golven, aantalGolems(slag.soort));
     let i = 0;
     for (const s in lijst) for (let k = 0; k < lijst[s]; k++) {
         const b = plekken[i++ % plekken.length];
@@ -766,6 +779,7 @@ function eindeSlag(gewonnen, tekst, zonderStraf) {
     }
     zeg("§aGewonnen! §fJe krijgt een schat, en je volk is trots op je.");
     if (s.soort === "aanval") zeg("Het dorp bouwt zich weer op: volgende keer is het §eniveau " + R.niveau + "§f. In de huizen staan nog kisten!");
+    if (s.soort === "aanval" && R.niveau === GOLEM_NIVEAU) zeg("§6§lPAS OP! §r§fHet dorp heeft eigen golems gebouwd. Vanaf nu vechten die mee!");
     zeg("§7Naar huis? Tik met je scepter en kies: Naar mijn kasteel.");
 }
 
@@ -776,7 +790,7 @@ function hetDorpKomt(p) {
     const verdedig = doe(() => startVerdediging(p));
     geluid(p, "raid.horn");
     zeg("§eEen verkenner komt aanrennen: §f\"Majesteit! Het dorp wil ons aanvallen!\"");
-    menu(p, "Majesteit! Het dorp komt!", "Een verkenner is buiten adem:\n\n\"De dorpelingen hebben hooivorken en ze zijn BOOS! Wat doen we, mijn koning?\"", [
+    menu(p, "Majesteit! Het dorp komt!", "Een verkenner is buiten adem:\n\n\"De dorpelingen hebben hooivorken en ze zijn BOOS!" + (aantalGolems("verdediging") ? " En ze nemen hun GOLEMS mee!" : "") + " Wat doen we, mijn koning?\"", [
         ["§4Wij vallen HEN aan!", doe(() => startAanval(p))],
         ["§1Verdedig het kasteel!", verdedig],
         ["§2Koop vrede\n§810 smaragden", () => {
@@ -810,7 +824,8 @@ system.runInterval(() => {
 }, 20);
 
 function oorlogsklok() {
-    if (slag || beslissing || R.wetten.oorlog === 0) return;
+    // Mag er niemand naar het kasteel komen? Dan staat de klok stil.
+    if (slag || beslissing || R.wetten.oorlog === 0 || R.wetten.bezoek === 0) return;
     R.timer--;
     if (R.timer === 60) zeg("§7Er klinkt gemopper uit het dorp in de verte...");
     if (R.timer > 0) return;
@@ -1019,7 +1034,7 @@ function zelftest(p) {
         r("leger", leger().length > 0, leger().length + " van de " + grootte() + " geladen");
         r("wetborden", schrijfWetborden() === 6, "(alleen als je bij het kasteel bent)");
         r("dorp", !!R.dorp, R.dorp ? "niveau " + R.niveau + " op " + R.dorp.x + " " + R.dorp.y + " " + R.dorp.z : "komt bij je eerste aanval");
-        r("oorlogsklok", true, R.wetten.oorlog === 0 ? "vrede" : "nog " + R.timer + " seconden");
+        r("oorlogsklok", true, R.wetten.oorlog === 0 ? "vrede" : R.wetten.bezoek === 0 ? "niemand mag komen" : "nog " + R.timer + " seconden");
     }
     if (laatsteFout || bouwFout()) world.sendMessage("§8laatste fout: " + laatsteFout + " " + bouwFout());
     world.sendMessage("§7Zie je de pillagers niet, maar staat alles op ok? Zet dan het texturenpakket (Resource Pack) aan.");

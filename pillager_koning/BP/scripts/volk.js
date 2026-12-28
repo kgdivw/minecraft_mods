@@ -45,7 +45,8 @@ export const DORP = {
     boer: "Boze Boer",
     boogschutter: "Dorpsschutter",
     dorpsridder: "Dorpsridder",
-    burgemeester: "De Burgemeester"
+    burgemeester: "De Burgemeester",
+    dorpsgolem: "Dorpsgolem"
 };
 
 export const MOPPEN = [

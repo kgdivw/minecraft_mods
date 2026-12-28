@@ -58,6 +58,25 @@
         }
       }
     },
+    "animation.pk.golemslaan": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "variable.attack_time > 0.0 ? -120 * math.sin(variable.attack_time * 180) : 0",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "variable.attack_time > 0.0 ? -120 * math.sin(variable.attack_time * 180) : 0",
+            0,
+            0
+          ]
+        }
+      }
+    },
     "animation.pk.richten": {
       "loop": true,
       "bones": {

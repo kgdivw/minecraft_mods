@@ -10,6 +10,7 @@
 
 export const WETTEN = [
     { id: "oorlog", naam: "Vechten met het dorp", keuzes: ["Nooit, het is vrede", "Soms", "Vaak"], standaard: 1, gevoel: [5, 0, -10], bord: ["Vrede met het dorp", "Soms oorlog", "Vaak oorlog"] },
+    { id: "bezoek", naam: "Wie komt er naar jouw kasteel om te vechten", keuzes: ["Niemand", "Alleen dorpelingen", "Dorpelingen EN hun golems"], standaard: 1, gevoel: [5, 0, -5], bord: ["Niemand valt ons kasteel aan", "Dorpelingen mogen komen", "Dorpelingen en golems komen"] },
     { id: "belasting", naam: "Belasting (smaragden voor jou)", keuzes: ["Geen", "Een beetje", "Heel veel"], standaard: 1, gevoel: [10, 0, -35], bord: ["Geen belasting", "Beetje belasting", "HEEL VEEL belasting"] },
     { id: "groeten", naam: "Als de koning langsloopt", keuzes: ["Doe maar gewoon", "Iedereen buigt"], standaard: 1, gevoel: [5, 0], bord: ["Buigen hoeft niet", "Buig voor de koning"] },
     { id: "feest", naam: "Feest", keuzes: ["Verboden", "Elke avond feest!"], standaard: 1, gevoel: [-20, 15], bord: ["Feest verboden", "Elke avond feest"] },

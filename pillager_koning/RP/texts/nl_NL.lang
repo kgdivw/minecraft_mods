@@ -24,3 +24,5 @@ entity.pk:dorpsridder.name=Dorpsridder
 item.spawn_egg.entity.pk:dorpsridder.name=Dorpsridder
 entity.pk:burgemeester.name=De Burgemeester
 item.spawn_egg.entity.pk:burgemeester.name=De Burgemeester
+entity.pk:dorpsgolem.name=Dorpsgolem
+item.spawn_egg.entity.pk:dorpsgolem.name=Dorpsgolem

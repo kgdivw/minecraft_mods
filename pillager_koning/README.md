@@ -42,7 +42,7 @@ vriendelijk. Je kunt ze vragen of ze bij je leger komen.
 
 Scepter -> *Wetten maken*. De wetten hangen op borden in de troonzaal.
 
-- **Vaste wetten:** oorlog of vrede, belasting, buigen, feest, gratis eten, monsters
+- **Vaste wetten:** oorlog of vrede, wie er naar jouw kasteel komt, belasting, buigen, feest, gratis eten, monsters
   verboden, dag en nacht, spullen houden als je doodgaat, en hoe sterk jij bent.
 - **Eigen wetten:** typ zelf wat je wilt! Zit er een toverwoord in, dan gebeurt het echt:
   springen, dansen, rennen, cadeau, taart, vuurwerk, stil, buigen of licht.
@@ -57,6 +57,13 @@ kasteel verdedigen, of vrede kopen met 10 smaragden. Aanvallen kan ook altijd me
 scepter. Versla de golven dorpelingen en dan de Burgemeester. Elke keer dat je het dorp
 verslaat wordt het sterker, en krijg jij een grotere schat. Met smaragden koop je
 nieuwe soldaten. Gevallen soldaten worden vanzelf weer beter.
+
+**Golems:** vanaf niveau 10 heeft het dorp eigen golems die in elke golf meevechten. Eerst
+een, vanaf niveau 13 twee en vanaf niveau 16 drie.
+
+**Jij kiest wie er naar je kasteel komt** (Scepter -> *Wetten maken* -> *Vaste wetten*):
+niemand, alleen dorpelingen, of dorpelingen en hun golems. Kies je de golems, dan komt er
+ook onder niveau 10 al eentje mee.
 
 ## Commando's
 

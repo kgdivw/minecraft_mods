@@ -1,6 +1,6 @@
 """Maakt alle json-bestanden en texturen van de mod "Pillager Koning".
 
-    BP/entities      zeven soorten pillagers (vrienden) en vier soorten dorpelingen (vijand)
+    BP/entities      zeven soorten pillagers (vrienden) en vier soorten dorpelingen en hun golem (vijand)
     BP/items         koningsmantel, scepter en koningsbijl
     RP/entity        hoe ze eruitzien
     RP/models        het pillager-model (met neus en jas), de wapens en de koningsmantel
@@ -24,7 +24,7 @@ BP_DATA = "71bbd8f4-3c1c-4773-b1d5-84d6a2ceee8c"
 BP_SCRIPT = "56db262c-3159-45ff-8e9f-5d0ee435af8d"
 RP_KOP = "d9396491-b316-43b2-a804-6308b9106aaa"
 RP_RES = "8e8bdb14-bfeb-41ba-a92d-d226ed8e1a0c"
-VERSIE = [1, 0, 0]
+VERSIE = [1, 0, 1]
 ENGINE = [1, 21, 0]
 
 
@@ -77,6 +77,8 @@ SOORTEN = {
                         huid=HUID, jas=(176, 180, 190), hemd=(52, 92, 176), broek=(96, 98, 108), haar=(80, 54, 34)),
     "burgemeester": dict(naam="De Burgemeester", rijk=False, wapen="bijl", hp=130, slag=9, snel=0.25, schaal=1.6,
                          huid=HUID, jas=(34, 40, 78), hemd=(232, 190, 52), broek=(30, 30, 40), haar=(230, 230, 230)),
+    "dorpsgolem": dict(naam="Dorpsgolem", rijk=False, wapen="golem", hp=100, slag=10, snel=0.25,
+                       jas=(206, 200, 190), hemd=(56, 96, 180)),
 }
 
 VIJAND_VAN_RIJK = ["pk_dorp", "monster"]
@@ -146,6 +148,9 @@ def maak_entity(sid, s):
             {"cause": "fall", "deals_damage": False},
         ]},
     }
+    if s["wapen"] == "golem":
+        comp["minecraft:collision_box"] = {"width": 1.4, "height": 2.7}
+        comp["minecraft:knockback_resistance"] = {"value": 1.0}
     if schaal != 1.0:
         comp["minecraft:scale"] = {"value": schaal}
         comp["minecraft:knockback_resistance"] = {"value": 0.8}
@@ -215,7 +220,7 @@ def maak_entity(sid, s):
     animaties = {
         "lopen": "animation.pk.lopen",
         "kijken": "animation.pk.kijken",
-        "slaan": "animation.pk.slaan",
+        "slaan": "animation.pk.golemslaan" if s["wapen"] == "golem" else "animation.pk.slaan",
         "richten": "animation.pk.richten",
         "buigen": "animation.pk.buigen",
         "dansen": "animation.pk.dansen",
@@ -273,7 +278,30 @@ WAPENS = {
 }
 
 
+def maak_golem():
+    """De golem van het dorp: van ijzer, met een strohoed en een blauwe sjerp."""
+    return [
+        {"name": "heel", "pivot": [0, 0, 0]},
+        {"name": "boven", "parent": "heel", "pivot": [0, 16, 0]},
+        {"name": "body", "parent": "boven", "pivot": [0, 31, 0],
+         "cubes": [doos([-9, 21, -6], [18, 12, 11], [0, 0]), doos([-4.5, 16, -3], [9, 5, 6], [0, 24], 0.5)]},
+        {"name": "head", "parent": "boven", "pivot": [0, 33, -2],
+         "cubes": [doos([-4, 33, -7.5], [8, 10, 8], [60, 0]), doos([-1, 32, -9.5], [2, 4, 2], [92, 0]),
+                   doos([-6, 42, -9.5], [12, 1, 12], [78, 20]), doos([-4, 43, -7.5], [8, 4, 8], [78, 34])]},
+        {"name": "rightArm", "parent": "boven", "pivot": [0, 31, 0],
+         "cubes": [doos([-13, 3.5, -3], [4, 30, 6], [32, 24])]},
+        {"name": "leftArm", "parent": "boven", "pivot": [0, 31, 0],
+         "cubes": [doos([9, 3.5, -3], [4, 30, 6], [32, 24], 0, True)]},
+        {"name": "rightLeg", "parent": "heel", "pivot": [-4, 13, 0],
+         "cubes": [doos([-7.5, 0, -3], [6, 16, 5], [54, 24])]},
+        {"name": "leftLeg", "parent": "heel", "pivot": [4, 13, 0],
+         "cubes": [doos([1.5, 0, -3], [6, 16, 5], [54, 24], 0, True)]},
+    ]
+
+
 def maak_model(s):
+    if s["wapen"] == "golem":
+        return maak_golem()
     hoofd = [doos([-4, 24, -4], [8, 10, 8], [0, 0]),
              doos([-1, 23, -6], [2, 4, 2], [24, 0])]
     if s.get("helm"):
@@ -337,6 +365,9 @@ def maak_animaties():
         "animation.pk.slaan": {"loop": True, "bones": {
             "rightArm": {"rotation": ["variable.attack_time > 0.0 ? -110 * math.sin(variable.attack_time * 180) : 0", 0, 0]},
         }},
+        "animation.pk.golemslaan": {"loop": True, "bones": {
+            arm: {"rotation": ["variable.attack_time > 0.0 ? -120 * math.sin(variable.attack_time * 180) : 0", 0, 0]}
+            for arm in ("rightArm", "leftArm")}},
         "animation.pk.richten": {"loop": True, "bones": {
             "leftArm": {"rotation": [-75, 35, 0]},
         }},
@@ -374,7 +405,50 @@ def ruis(img, rnd, sterk=0.06):
                 px[x, y] = maal((r, g, b), 1 + rnd.uniform(-sterk, sterk)) + (a,)
 
 
+def teken_golem(sid, s):
+    img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    ijzer, sjerp, stro, klimop = s["jas"], s["hemd"], (214, 180, 92), (86, 128, 60)
+    donker = maal(ijzer, 0.72)
+    # lijf 18x12x11 op (0,0): voorkant op (11,11)
+    vak(d, 11, 0, 36, 11, ijzer)
+    vak(d, 0, 11, 58, 12, ijzer)
+    for i in range(12):                                         # schuine sjerp met een korenaar
+        vak(d, 11 + i, 11 + i, 5, 1, sjerp)
+    vak(d, 22, 14, 2, 6, (240, 214, 110))
+    vak(d, 21, 15, 4, 1, (240, 214, 110))
+    # heupen 9x5x6 op (0,24)
+    vak(d, 6, 24, 18, 6, donker)
+    vak(d, 0, 30, 30, 5, donker)
+    # hoofd 8x10x8 op (60,0): voorkant op (68,8)
+    vak(d, 68, 0, 16, 8, ijzer)
+    vak(d, 60, 8, 32, 10, ijzer)
+    vak(d, 69, 11, 6, 1, maal(ijzer, 0.45))
+    vak(d, 69, 12, 2, 1, (200, 40, 40))
+    vak(d, 73, 12, 2, 1, (200, 40, 40))
+    vak(d, 92, 0, 8, 6, maal(ijzer, 0.82))
+    # arm 4x30x6 op (32,24), been 6x16x5 op (54,24)
+    vak(d, 38, 24, 8, 6, ijzer)
+    vak(d, 32, 30, 20, 30, ijzer)
+    vak(d, 32, 54, 20, 6, donker)
+    vak(d, 59, 24, 12, 5, donker)
+    vak(d, 54, 29, 22, 16, ijzer)
+    vak(d, 54, 42, 22, 3, donker)
+    # klimop en barstjes
+    for x, y, h in ((13, 17, 6), (26, 11, 5), (40, 12, 9), (34, 31, 12), (45, 34, 9), (60, 33, 7), (72, 30, 8)):
+        for i in range(h):
+            d.point((x + (i // 2) % 2, y + i), fill=klimop)
+    # strohoed
+    vak(d, 78, 20, 48, 13, stro)
+    vak(d, 78, 34, 32, 12, maal(stro, 1.06))
+    vak(d, 78, 44, 32, 2, sjerp)
+    ruis(img, random.Random(sid))
+    return img
+
+
 def teken_volk(sid, s):
+    if s["wapen"] == "golem":
+        return teken_golem(sid, s)
     img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     huid, jas, hemd, broek, haar = s["huid"], s["jas"], s["hemd"], s["broek"], s["haar"]
