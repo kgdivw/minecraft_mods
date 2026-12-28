@@ -1,0 +1,379 @@
+{
+  "format_version": "1.20.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "pk:nar",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "pk:gepraat": {},
+      "pk:vrede": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 20.0,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_dorp"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_rijk",
+                    "operator": "!="
+                  }
+                ]
+              },
+              "max_dist": 20
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_rijk",
+                    "operator": "!="
+                  }
+                ]
+              },
+              "max_dist": 20
+            }
+          ]
+        }
+      },
+      "pk:strijd": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 32.0,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_dorp"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_rijk",
+                    "operator": "!="
+                  }
+                ]
+              },
+              "max_dist": 32
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_rijk",
+                    "operator": "!="
+                  }
+                ]
+              },
+              "max_dist": 32
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "villager"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_rijk",
+                    "operator": "!="
+                  }
+                ]
+              },
+              "max_dist": 32
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "irongolem"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "pk_rijk",
+                    "operator": "!="
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        }
+      },
+      "pk:volgen": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 5,
+          "speed_multiplier": 1.3,
+          "start_distance": 7,
+          "stop_distance": 3
+        }
+      },
+      "pk:wachten": {
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      },
+      "pk:soldaat": {
+        "minecraft:persistent": {}
+      },
+      "pk:zwerver": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {}
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "pk_rijk",
+          "pk_nar",
+          "mob",
+          "illager"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.95
+      },
+      "minecraft:health": {
+        "value": 24,
+        "max": 24
+      },
+      "minecraft:attack": {
+        "damage": 2
+      },
+      "minecraft:movement": {
+        "value": 0.38
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": true,
+        "can_pass_doors": true,
+        "can_open_doors": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:follow_range": {
+        "value": 48,
+        "max": 48
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true
+      },
+      "minecraft:nameable": {
+        "always_show": false,
+        "allow_name_tag_renaming": true
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/empty.json"
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 8,
+        "probability": 0.1
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 7,
+        "speed_multiplier": 0.7
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              }
+            },
+            "deals_damage": false
+          },
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "pk_rijk"
+              }
+            },
+            "deals_damage": false
+          },
+          {
+            "cause": "fall",
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.2,
+        "track_target": true
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "event": "pk:praat",
+              "target": "self"
+            },
+            "interact_text": "Praten"
+          }
+        ]
+      },
+      "minecraft:tameable": {
+        "probability": 0.0,
+        "tame_items": [
+          "minecraft:barrier"
+        ]
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "pk:strijd"
+          ]
+        }
+      },
+      "pk:praat": {
+        "add": {
+          "component_groups": [
+            "pk:gepraat"
+          ]
+        }
+      },
+      "pk:naar_vrede": {
+        "remove": {
+          "component_groups": [
+            "pk:strijd"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "pk:vrede"
+          ]
+        }
+      },
+      "pk:naar_strijd": {
+        "remove": {
+          "component_groups": [
+            "pk:vrede"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "pk:strijd"
+          ]
+        }
+      },
+      "pk:ga_volgen": {
+        "remove": {
+          "component_groups": [
+            "pk:wachten"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "pk:volgen"
+          ]
+        }
+      },
+      "pk:ga_wachten": {
+        "remove": {
+          "component_groups": [
+            "pk:volgen"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "pk:wachten"
+          ]
+        }
+      },
+      "pk:ga_vrij": {
+        "remove": {
+          "component_groups": [
+            "pk:volgen",
+            "pk:wachten"
+          ]
+        }
+      },
+      "pk:word_soldaat": {
+        "remove": {
+          "component_groups": [
+            "pk:zwerver"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "pk:soldaat"
+          ]
+        }
+      },
+      "pk:word_zwerver": {
+        "add": {
+          "component_groups": [
+            "pk:zwerver"
+          ]
+        }
+      }
+    }
+  }
+}

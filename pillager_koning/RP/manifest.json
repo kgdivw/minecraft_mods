@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Pillager Koning Resource Pack",
+    "description": "Hoe de pillagers, de dorpelingen en jouw koningsmantel eruitzien.",
+    "uuid": "d9396491-b316-43b2-a804-6308b9106aaa",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "8e8bdb14-bfeb-41ba-a92d-d226ed8e1a0c",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

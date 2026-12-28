@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "pillager_koning",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "pk_scepter": {
+      "textures": "textures/items/pk_scepter"
+    },
+    "pk_bijl": {
+      "textures": "textures/items/pk_bijl"
+    },
+    "pk_mantel": {
+      "textures": "textures/items/pk_mantel"
+    }
+  }
+}

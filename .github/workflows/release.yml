@@ -197,6 +197,27 @@ jobs:
           cd ../RP
           zip -r ../../build/KanonModTexturen.mcpack .
 
+      - name: Create Pillager Koning addon
+        run: |
+          mkdir -p build/pillager_koning
+          cp -r pillager_koning/BP build/pillager_koning/
+          cp -r pillager_koning/RP build/pillager_koning/
+          cd build/pillager_koning
+          zip -r ../PillagerKoning.mcaddon BP/ RP/
+
+      - name: Create Pillager Koning mcpacks
+        run: |
+          mkdir -p build
+          cd pillager_koning/BP
+          zip -r ../../build/PillagerKoningGedrag.mcpack .
+          cd ../RP
+          zip -r ../../build/PillagerKoningTexturen.mcpack .
+
+      - name: Create Pillager Koning world
+        run: |
+          mkdir -p build
+          python3 scripts/generate_pillager_wereld.py
+
       - name: Get short SHA
         id: sha
         run: echo "short_sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
@@ -340,6 +361,17 @@ jobs:
             - Druk op de LANCEERKNOP en de bom vliegt precies over de lijntjes. BOEM!
             - Sluipen + knop = kracht wisselen (zacht, normaal, heel ver)
             - Sluipen + op het kanon tikken = kanon oppakken; nieuwe spullen met `/function kanon`
+
+            ### Pillager Koning
+            - Jij bent de KONING van de pillagers, met kroon, scepter en Koningsbijl
+            - Je woont in een pillager mansion die ook een kasteel is, met gracht en torens
+            - Zeven soorten pillagers: van enchanters en genezers tot een reus en een hofnar
+            - Iedereen is vriendelijk tegen jou; tik op ze om te praten
+            - Jij maakt alle regels: kies wetten of typ ze zelf (probeer "iedereen moet dansen")
+            - Soms valt het dorp aan: vecht terug, verdedig je kasteel of koop vrede
+            - Win smaragden en koop een groter leger; het dorp wordt ook steeds sterker
+            - Werkt er iets niet? Doe `/function koning_test`
+            - Makkelijkst: open `PillagerKoning.mcworld`, daar zit alles al in en aan
           files: |
             build/BlauwePiglins.mcaddon
             build/NinjaMod.mcaddon
@@ -370,6 +402,10 @@ jobs:
             build/KanonMod.mcaddon
             build/KanonModGedrag.mcpack
             build/KanonModTexturen.mcpack
+            build/PillagerKoning.mcaddon
+            build/PillagerKoningGedrag.mcpack
+            build/PillagerKoningTexturen.mcpack
+            build/PillagerKoning.mcworld
           prerelease: false
           draft: false
         env:

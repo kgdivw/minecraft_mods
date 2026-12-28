@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "pk:tovenaar",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/pk_tovenaar"
+      },
+      "geometry": {
+        "default": "geometry.pk_staf_muts"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#4A2470",
+        "overlay_color": "#D6B03E"
+      },
+      "animations": {
+        "lopen": "animation.pk.lopen",
+        "kijken": "animation.pk.kijken",
+        "slaan": "animation.pk.slaan",
+        "richten": "animation.pk.richten",
+        "buigen": "animation.pk.buigen",
+        "dansen": "animation.pk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

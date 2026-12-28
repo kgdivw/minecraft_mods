@@ -1,0 +1,278 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.pk_bijl",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "heel",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "boven",
+          "parent": "heel",
+          "pivot": [
+            0,
+            12,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "parent": "boven",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                12,
+                -2
+              ],
+              "size": [
+                8,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                20
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                6,
+                -2
+              ],
+              "size": [
+                8,
+                18,
+                4
+              ],
+              "uv": [
+                0,
+                38
+              ],
+              "inflate": 0.4
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "boven",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                24,
+                -4
+              ],
+              "size": [
+                8,
+                10,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                23,
+                -6
+              ],
+              "size": [
+                2,
+                4,
+                2
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rightArm",
+          "parent": "boven",
+          "pivot": [
+            -5,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                12,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                32,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftArm",
+          "parent": "boven",
+          "pivot": [
+            5,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                12,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                32,
+                20
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "rightLeg",
+          "parent": "heel",
+          "pivot": [
+            -2,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                48,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "parent": "heel",
+          "pivot": [
+            2,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                48,
+                20
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "wapen",
+          "parent": "rightArm",
+          "pivot": [
+            -6,
+            12,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6.5,
+                11.5,
+                -12
+              ],
+              "size": [
+                1,
+                1,
+                16
+              ],
+              "uv": [
+                64,
+                28
+              ]
+            },
+            {
+              "origin": [
+                -6.5,
+                8,
+                -12
+              ],
+              "size": [
+                1,
+                8,
+                5
+              ],
+              "uv": [
+                98,
+                28
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

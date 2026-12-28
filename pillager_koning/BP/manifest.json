@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Pillager Koning Behavior Pack",
+    "description": "Jij bent de koning van de pillagers! Met een kasteel, een leger, enchanters, een dorp om tegen te vechten en een wetboek waarin jij alle regels maakt.",
+    "uuid": "f15d6302-4402-441b-832d-024adc6da577",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "71bbd8f4-3c1c-4773-b1d5-84d6a2ceee8c",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "uuid": "56db262c-3159-45ff-8e9f-5d0ee435af8d",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "language": "javascript",
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "d9396491-b316-43b2-a804-6308b9106aaa",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

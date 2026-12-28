@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "pk:burgemeester",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/pk_burgemeester"
+      },
+      "geometry": {
+        "default": "geometry.pk_bijl"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#22284E",
+        "overlay_color": "#E8BE34"
+      },
+      "animations": {
+        "lopen": "animation.pk.lopen",
+        "kijken": "animation.pk.kijken",
+        "slaan": "animation.pk.slaan",
+        "richten": "animation.pk.richten",
+        "buigen": "animation.pk.buigen",
+        "dansen": "animation.pk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

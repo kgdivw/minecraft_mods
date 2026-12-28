@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "pk:boer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/pk_boer"
+      },
+      "geometry": {
+        "default": "geometry.pk_hooivork_hoed"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#705234",
+        "overlay_color": "#563E28"
+      },
+      "animations": {
+        "lopen": "animation.pk.lopen",
+        "kijken": "animation.pk.kijken",
+        "slaan": "animation.pk.slaan",
+        "richten": "animation.pk.richten",
+        "buigen": "animation.pk.buigen",
+        "dansen": "animation.pk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}
