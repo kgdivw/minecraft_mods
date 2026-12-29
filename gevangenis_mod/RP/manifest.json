@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ontsnap uit de Gevangenis Resource Pack",
+    "description": "Hoe de politie en de boeven eruitzien.",
+    "uuid": "7e8d5b16-20c4-4e9b-a3f7-91c6ee04fd58",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d2f60c39-b847-4a1d-86e5-3b7a90f2ce61",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

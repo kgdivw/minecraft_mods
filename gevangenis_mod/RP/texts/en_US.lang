@@ -1,0 +1,12 @@
+pack.name=Ontsnap uit de Gevangenis
+item.gv:sleutel.name=Sleutel van de poort
+entity.gv:agent.name=Agent
+item.spawn_egg.entity.gv:agent.name=Agent
+entity.gv:directeur.name=De Directeur
+item.spawn_egg.entity.gv:directeur.name=De Directeur
+entity.gv:boef.name=Boef
+item.spawn_egg.entity.gv:boef.name=Boef
+entity.gv:boef_rood.name=Boef
+item.spawn_egg.entity.gv:boef_rood.name=Boef
+entity.gv:boef_oud.name=Boef
+item.spawn_egg.entity.gv:boef_oud.name=Boef

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "gv:agent",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/gv_agent"
+      },
+      "geometry": {
+        "default": "geometry.gv_politie"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#2C4C96",
+        "overlay_color": "#202020"
+      },
+      "animations": {
+        "lopen": "animation.gv.lopen",
+        "kijken": "animation.gv.kijken",
+        "slaan": "animation.gv.slaan"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

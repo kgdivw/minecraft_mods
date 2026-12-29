@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "gv:boef_oud",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/gv_boef_oud"
+      },
+      "geometry": {
+        "default": "geometry.gv_boef"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#ECECE8",
+        "overlay_color": "#202020"
+      },
+      "animations": {
+        "lopen": "animation.gv.lopen",
+        "kijken": "animation.gv.kijken",
+        "slaan": "animation.gv.slaan"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}
