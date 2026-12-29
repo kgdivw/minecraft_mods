@@ -17,7 +17,7 @@ ga niet naast je eigen huis staan. Experimenten zijn niet nodig.
 
 | Ding | Wat het doet |
 | --- | --- |
-| **Koningsscepter** | Tik ermee voor het koningsmenu |
+| **Koningsscepter** | Tik ermee in de lucht of op het gras voor het koningsmenu |
 | **Koningsmantel** | Zo zie je eruit als pillager met een kroon, en je wordt sterk |
 | **Koningsbijl** | Een heel harde bijl (de enchanters kunnen hem betoveren) |
 
@@ -53,8 +53,9 @@ volk vecht harder.
 ## Vechten met het dorp
 
 Soms komt er een verkenner: het dorp wil aanvallen! Jij kiest: zelf aanvallen, het
-kasteel verdedigen, of vrede kopen met 10 smaragden. Aanvallen kan ook altijd met je
-scepter. Versla de golven dorpelingen en dan de Burgemeester. Elke keer dat je het dorp
+kasteel verdedigen, of vrede kopen met 10 smaragden. Zelf beginnen kan ook
+altijd met je scepter: *Val het dorp aan* (jij gaat naar hen) of *Laat het dorp hier
+komen* (zij komen naar jou). Versla de golven dorpelingen en dan de Burgemeester. Elke keer dat je het dorp
 verslaat wordt het sterker, en krijg jij een grotere schat. Met smaragden koop je
 nieuwe soldaten. Gevallen soldaten worden vanzelf weer beter.
 

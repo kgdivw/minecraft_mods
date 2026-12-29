@@ -370,6 +370,7 @@ jobs:
             - Jij maakt alle regels: kies wetten of typ ze zelf (probeer "iedereen moet dansen")
             - Soms valt het dorp aan: vecht terug, verdedig je kasteel of koop vrede
             - Vanaf niveau 10 heeft het dorp eigen golems die meevechten
+            - Met je scepter val je het dorp aan, of laat je het dorp naar jou toe komen
             - Jij kiest wie er naar je kasteel komt: niemand, dorpelingen, of ook hun golems
             - Win smaragden en koop een groter leger; het dorp wordt ook steeds sterker
             - Werkt er iets niet? Doe `/function koning_test`

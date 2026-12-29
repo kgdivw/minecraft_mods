@@ -26,7 +26,7 @@ import { WETTEN, TOVERWOORDEN, MAX_EIGEN, MAX_LETTERS, standaardWetten, maakNetj
 //              koning_aanval, koning_verdedig, koning_test
 // ============================================================
 
-const VERSIE = "1.0.1";
+const VERSIE = "1.0.2";
 const SCEPTER = "pk:scepter", MANTEL = "pk:mantel", BIJL = "pk:bijl";
 const SMARAGD = "minecraft:emerald";
 const BEWAAR = "pk:rijk";
@@ -437,7 +437,7 @@ function betover(p, e) {
 //  HET KONINGSMENU (de scepter)
 // ============================================================
 function koningsMenu(p) {
-    if (teSnel(p, "menu", 8)) return;
+    if (teSnel(p, "menu", 15)) return;
     if (!R) {
         if (!bezig) menu(p, "Pillager Koning", "Er staat nog geen kasteel. Zal ik het hier bouwen?", [["Ja, bouw hier!", () => bouwKasteel(p)], ["Nee", () => { }]]);
         return;
@@ -449,7 +449,11 @@ function koningsMenu(p) {
     ];
     if (slag) knoppen.push(["§4Geef het gevecht op", () => { if (slag) eindeSlag(false, p.name + " heeft het gevecht gestopt."); }]);
     else if (R.wetten.oorlog === 0) knoppen.push(["§8Het is vrede\n§8verander de wet als je wilt vechten", () => wetMenu(p)]);
-    else knoppen.push(["§4Val het dorp aan!\n§8het dorp is niveau " + R.niveau, () => startAanval(p)]);
+    else {
+        knoppen.push(["§4Val het dorp aan!\n§8wij gaan naar hen, niveau " + R.niveau, () => startAanval(p)]);
+        if (R.wetten.bezoek === 0) knoppen.push(["§8Niemand mag hier komen vechten\n§8verander de wet als je dat wilt", () => wetMenu(p)]);
+        else knoppen.push(["§4Laat het dorp hier komen!\n§8" + (aantalGolems("verdediging") ? "dorpelingen en golems" : "de dorpelingen") + " vallen jouw kasteel aan", () => startVerdediging(p)]);
+    }
     knoppen.push(["§2Naar mijn kasteel", () => naarKasteel(p)]);
     knoppen.push(["§6Feest!\n§8iedereen dansen", () => feest(p.location)]);
     knoppen.push(draagtMantel(p)
@@ -1061,6 +1065,16 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
 world.afterEvents.itemUse.subscribe((ev) => {
     if (!ev.itemStack || ev.itemStack.typeId !== SCEPTER) return;
     const p = ev.source;
+    system.run(() => koningsMenu(p));
+});
+
+// Tik je met de scepter op gras of een ander blok, dan telt dat ook. (Komt
+// het ook nog als itemUse binnen, dan houdt teSnel de tweede tegen.)
+world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (!ev.itemStack || ev.itemStack.typeId !== SCEPTER) return;
+    // Kisten, deuren, bedden en zo doen zelf al iets.
+    if (/chest|barrel|furnace|table|anvil|stand|door|gate|button|lever|bed$|sign|hopper|shulker/.test(ev.block.typeId)) return;
+    const p = ev.player;
     system.run(() => koningsMenu(p));
 });
 

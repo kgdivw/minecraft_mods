@@ -24,7 +24,7 @@ BP_DATA = "71bbd8f4-3c1c-4773-b1d5-84d6a2ceee8c"
 BP_SCRIPT = "56db262c-3159-45ff-8e9f-5d0ee435af8d"
 RP_KOP = "d9396491-b316-43b2-a804-6308b9106aaa"
 RP_RES = "8e8bdb14-bfeb-41ba-a92d-d226ed8e1a0c"
-VERSIE = [1, 0, 1]
+VERSIE = [1, 0, 2]
 ENGINE = [1, 21, 0]
 
 
