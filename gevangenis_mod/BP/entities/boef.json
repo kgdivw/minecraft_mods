@@ -129,6 +129,13 @@
           ]
         }
       },
+      "gv:toren": {
+        "remove": {
+          "component_groups": [
+            "gv:wandel"
+          ]
+        }
+      },
       "gv:los": {
         "remove": {
           "component_groups": [

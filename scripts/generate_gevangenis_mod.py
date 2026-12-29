@@ -16,7 +16,7 @@ BP_DATA = "a5a1b0f3-3a5e-4f55-8d61-27f4b1c9d702"
 BP_SCRIPT = "c41c8f8e-9f0d-4b7a-b1a6-5e20d3ac7b13"
 RP_KOP = "7e8d5b16-20c4-4e9b-a3f7-91c6ee04fd58"
 RP_RES = "d2f60c39-b847-4a1d-86e5-3b7a90f2ce61"
-VERSIE = [1, 0, 0]
+VERSIE = [1, 1, 0]
 ENGINE = [1, 21, 0]
 
 HUID = (214, 164, 128)
@@ -79,11 +79,12 @@ def maak_entity(sid, s):
     events = {
         "minecraft:entity_spawned": {"add": {"component_groups": ["gv:wandel"]}},
         "gv:praat": {"add": {"component_groups": ["gv:niets"]}},
+        "gv:toren": {"remove": {"component_groups": ["gv:wandel"]}},      # stil blijven staan
     }
     if politie:
         comp["minecraft:attack"] = {"damage": 1}
         groepen["gv:jacht"] = {
-            "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.3, "track_target": True},
+            "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.05, "track_target": True},
             "minecraft:behavior.nearest_attackable_target": {
                 "priority": 1, "must_see": False, "reselect_targets": True, "within_radius": 32.0,
                 "entity_types": [
@@ -92,7 +93,6 @@ def maak_entity(sid, s):
         }
         events["gv:jaag"] = {"add": {"component_groups": ["gv:jacht"]}}
         events["gv:rustig"] = {"remove": {"component_groups": ["gv:jacht"]}}
-        events["gv:toren"] = {"remove": {"component_groups": ["gv:wandel"]}}
     else:
         groepen["gv:rennen"] = {
             "minecraft:movement": {"value": 0.34},
@@ -253,7 +253,7 @@ def maak_sleutel():
                                               "texture_data": {"gv_sleutel": {"textures": "textures/items/gv_sleutel"}}})
     schrijf("BP/items/sleutel.json", {"format_version": "1.20.50", "minecraft:item": {
         "description": {"identifier": "gv:sleutel", "menu_category": {"category": "items"}},
-        "components": {"minecraft:max_stack_size": 1, "minecraft:icon": {"texture": "gv_sleutel"},
+        "components": {"minecraft:max_stack_size": 16, "minecraft:icon": {"texture": "gv_sleutel"},
                        "minecraft:display_name": {"value": "item.gv:sleutel.name"}, "minecraft:glint": True}}})
 
 
@@ -280,6 +280,7 @@ def maak_icoon():
 
 FUNCTIES = {"gevangenis": ("start", "Opnieuw beginnen: iedereen terug in de cel."),
             "gevangenis_bouw": ("bouw", "Bouwt een nieuwe gevangenis op de plek waar jij staat."),
+            "gevangenis_hulp": ("hulp", "Laat zien welke opdrachten er nog zijn en waar."),
             "gevangenis_test": ("test", "Zelftest: zegt in de chat wat er wel en niet werkt.")}
 
 
@@ -287,7 +288,7 @@ def maak_rest():
     schrijf("BP/manifest.json", {
         "format_version": 2,
         "header": {"name": "Ontsnap uit de Gevangenis Behavior Pack",
-                   "description": "Je zit in de gevangenis! Zoek het pikhouweel, ontwijk de politie en ontsnap.",
+                   "description": "Je zit in de gevangenis! Pak het pikhouweel, doe de opdrachten, ontwijk de politie en ontsnap.",
                    "uuid": BP_KOP, "version": VERSIE, "min_engine_version": ENGINE},
         "modules": [{"type": "data", "uuid": BP_DATA, "version": VERSIE},
                     {"type": "script", "uuid": BP_SCRIPT, "version": VERSIE, "language": "javascript", "entry": "scripts/main.js"}],
@@ -301,7 +302,7 @@ def maak_rest():
     for naam, (score, uitleg) in FUNCTIES.items():
         schrijf("BP/functions/%s.mcfunction" % naam,
                 "# %s\nscoreboard objectives add gv_cmd dummy\nscoreboard players set %s gv_cmd 1\n" % (uitleg, score))
-    regels = ["pack.name=Ontsnap uit de Gevangenis", "item.gv:sleutel.name=Sleutel van de poort"]
+    regels = ["pack.name=Ontsnap uit de Gevangenis", "item.gv:sleutel.name=Sleutel voor de poort"]
     for sid, s in SOORTEN.items():
         regels += ["entity.gv:%s.name=%s" % (sid, s["naam"]), "item.spawn_egg.entity.gv:%s.name=%s" % (sid, s["naam"])]
     for taal in ("nl_NL", "en_US"):

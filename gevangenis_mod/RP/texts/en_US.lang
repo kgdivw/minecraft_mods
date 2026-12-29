@@ -1,5 +1,5 @@
 pack.name=Ontsnap uit de Gevangenis
-item.gv:sleutel.name=Sleutel van de poort
+item.gv:sleutel.name=Sleutel voor de poort
 entity.gv:agent.name=Agent
 item.spawn_egg.entity.gv:agent.name=Agent
 entity.gv:directeur.name=De Directeur

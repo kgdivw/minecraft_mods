@@ -2,11 +2,11 @@
   "format_version": 2,
   "header": {
     "name": "Ontsnap uit de Gevangenis Behavior Pack",
-    "description": "Je zit in de gevangenis! Zoek het pikhouweel, ontwijk de politie en ontsnap.",
+    "description": "Je zit in de gevangenis! Pak het pikhouweel, doe de opdrachten, ontwijk de politie en ontsnap.",
     "uuid": "0b0b2c57-6d0b-4f0e-9d53-6a0f6f7e11c4",
     "version": [
       1,
-      0,
+      1,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "a5a1b0f3-3a5e-4f55-8d61-27f4b1c9d702",
       "version": [
         1,
-        0,
+        1,
         0
       ]
     },
@@ -30,7 +30,7 @@
       "uuid": "c41c8f8e-9f0d-4b7a-b1a6-5e20d3ac7b13",
       "version": [
         1,
-        0,
+        1,
         0
       ],
       "language": "javascript",
@@ -46,7 +46,7 @@
       "uuid": "7e8d5b16-20c4-4e9b-a3f7-91c6ee04fd58",
       "version": [
         1,
-        0,
+        1,
         0
       ]
     }

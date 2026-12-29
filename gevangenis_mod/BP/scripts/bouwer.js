@@ -65,6 +65,7 @@ const PALET = {
     witwol: ["minecraft:white_wool", "minecraft:wool"],
     groenwol: ["minecraft:green_wool", "minecraft:wool"],
     glad: ["minecraft:smooth_stone", "minecraft:stone"],
+    limoen: ["minecraft:lime_wool", "minecraft:wool"],
     zwak: ["minecraft:cracked_stone_bricks"],
     web: ["minecraft:web"],
     ladder: ["minecraft:ladder"],
