@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vk:pillagerkoning",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vk_pillagerkoning"
+      },
+      "geometry": {
+        "default": "geometry.vk_bijl_kroon"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#8C1822",
+        "overlay_color": "#46285A"
+      },
+      "animations": {
+        "lopen": "animation.vk.lopen",
+        "kijken": "animation.vk.kijken",
+        "slaan": "animation.vk.slaan",
+        "richten": "animation.vk.richten",
+        "buigen": "animation.vk.buigen",
+        "dansen": "animation.vk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

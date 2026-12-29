@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vk:schutter",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vk_schutter"
+      },
+      "geometry": {
+        "default": "geometry.vk_kruisboog"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#4A3C34",
+        "overlay_color": "#5C282C"
+      },
+      "animations": {
+        "lopen": "animation.vk.lopen",
+        "kijken": "animation.vk.kijken",
+        "slaan": "animation.vk.slaan",
+        "richten": "animation.vk.richten",
+        "buigen": "animation.vk.buigen",
+        "dansen": "animation.vk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan",
+          {
+            "richten": "query.has_target"
+          }
+        ]
+      }
+    }
+  }
+}

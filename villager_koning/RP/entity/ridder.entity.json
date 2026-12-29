@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vk:ridder",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vk_ridder"
+      },
+      "geometry": {
+        "default": "geometry.vk_schild_helm"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#B0B4BE",
+        "overlay_color": "#345CB0"
+      },
+      "animations": {
+        "lopen": "animation.vk.lopen",
+        "kijken": "animation.vk.kijken",
+        "slaan": "animation.vk.slaan",
+        "richten": "animation.vk.richten",
+        "buigen": "animation.vk.buigen",
+        "dansen": "animation.vk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

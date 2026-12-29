@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vk:smid",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vk_smid"
+      },
+      "geometry": {
+        "default": "geometry.vk_hamer"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#3A3638",
+        "overlay_color": "#964E2C"
+      },
+      "animations": {
+        "lopen": "animation.vk.lopen",
+        "kijken": "animation.vk.kijken",
+        "slaan": "animation.vk.slaan",
+        "richten": "animation.vk.richten",
+        "buigen": "animation.vk.buigen",
+        "dansen": "animation.vk.dansen"
+      },
+      "scripts": {
+        "animate": [
+          "lopen",
+          "kijken",
+          "slaan"
+        ]
+      }
+    }
+  }
+}

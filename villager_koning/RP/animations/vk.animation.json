@@ -1,0 +1,174 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.vk.lopen": {
+      "loop": true,
+      "bones": {
+        "rightLeg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * 60",
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * -60",
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * -35",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * 35",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vk.kijken": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.vk.slaan": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "variable.attack_time > 0.0 ? -110 * math.sin(variable.attack_time * 180) : 0",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vk.golemslaan": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "variable.attack_time > 0.0 ? -120 * math.sin(variable.attack_time * 180) : 0",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "variable.attack_time > 0.0 ? -120 * math.sin(variable.attack_time * 180) : 0",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vk.beestslaan": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "variable.attack_time > 0.0 ? -40 * math.sin(variable.attack_time * 180) : 0",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vk.richten": {
+      "loop": true,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            -75,
+            35,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vk.buigen": {
+      "loop": false,
+      "animation_length": 2.0,
+      "bones": {
+        "boven": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              45,
+              0,
+              0
+            ],
+            "1.4": [
+              45,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.vk.dansen": {
+      "loop": false,
+      "animation_length": 4.0,
+      "bones": {
+        "heel": {
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 360)) * 3",
+            0
+          ],
+          "rotation": [
+            0,
+            "query.anim_time * 180",
+            0
+          ]
+        },
+        "boven": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 360) * 12"
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "-150 + math.sin(query.anim_time * 720) * 25",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "-150 - math.sin(query.anim_time * 720) * 25",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

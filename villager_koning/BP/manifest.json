@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Villager Koning Behavior Pack",
+    "description": "Jij bent de koning van de villagers! Met een eigen dorp en paleis, golems, ruilen, huizen bouwen, pillagers om tegen te vechten en een wetboek waarin jij alle regels maakt.",
+    "uuid": "7a69a05f-96e4-4bed-82c8-2e952feb5073",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "11c70d2c-4fce-489c-8351-487e1d55440a",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "uuid": "120cf372-ba1b-4f7c-a91b-1f5187601d72",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "language": "javascript",
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "5070afc0-e816-446e-8ef3-f8ab9ffbc584",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

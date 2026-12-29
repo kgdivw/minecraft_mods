@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "vk:mantel",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vk_mantel"
+      },
+      "geometry": {
+        "default": "geometry.vk_mantel"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

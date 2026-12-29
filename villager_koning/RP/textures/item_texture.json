@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "villager_koning",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "vk_scepter": {
+      "textures": "textures/items/vk_scepter"
+    },
+    "vk_zwaard": {
+      "textures": "textures/items/vk_zwaard"
+    },
+    "vk_mantel": {
+      "textures": "textures/items/vk_mantel"
+    }
+  }
+}
