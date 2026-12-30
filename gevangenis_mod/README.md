@@ -6,9 +6,9 @@ open met de hendel aan de **buitenkant**. In de oven ligt een **ijzeren pikhouwe
 ## Zo ontsnap je
 1. Pak het pikhouweel en hak de muur met barsten achter in je cel kapot.
 2. Doe opdrachten. Elke opdracht geeft een sleutel.
-3. Met **6 sleutels** gaat de poort in het zuiden open (4 op makkelijk).
+3. Met genoeg sleutels gaat de poort in het zuiden open: 4 op makkelijk, 6 op medium, 7 op hard.
 
-## De zeven opdrachten (je hoeft ze niet allemaal te doen)
+## De zeven opdrachten (alleen op hard moet je ze allemaal doen)
 | Opdracht | Wat moet je doen? |
 | --- | --- |
 | Sportzaal | Spring over het water naar het goud |
@@ -16,22 +16,26 @@ open met de hendel aan de **buitenkant**. In de oven ligt een **ijzeren pikhouwe
 | Slapende Wachter | Sluip langs hem, anders wordt hij wakker |
 | Riooldoolhof | Zoek het goud in het doolhof onder de cellen |
 | Stroomhuis | Zet vier hendels goed; de code hangt in de kantine en is elke keer anders |
-| Kantine | Breng Dikke Dirk vijf koekjes (drie op makkelijk) uit de kisten op de binnenplaats |
+| Kantine | Breng Dikke Dirk koekjes uit de kisten op de binnenplaats |
 | Politiekamer | Steel de sleutel, pas op voor de directeur |
 
 Onderin beeld staat steeds waar je heen kunt en hoe ver het is.
 
-## Moeilijk of makkelijk
-De mod staat standaard op **moeilijk**. Wisselen begint een nieuw spel.
+## Makkelijk, medium of hard
+Als je begint, krijg je een menu en kies je hoe moeilijk het wordt. Klik je het
+menu weg, dan blijft het zoals het stond (de eerste keer: medium). Samen spelen?
+Dan geldt de keuze voor iedereen. Elk niveau heeft zijn eigen record.
 
-| | Moeilijk | Makkelijk |
-| --- | --- | --- |
-| Sleutels nodig | 6 | 4 |
-| Politie ziet je tot | 14 blokken | 10 blokken |
-| Ze zoeken je nog | 6 seconden | 3 seconden |
-| Rennen | snel | rustig |
-| Opdrachtkamers | alleen veilig als je niet gezocht wordt | altijd veilig |
-| Gepakt | houweel weg, muur weer dicht | houweel en gat blijven |
+| | Makkelijk | Medium | Hard |
+| --- | --- | --- | --- |
+| Sleutels nodig | 4 | 6 | alle 7 |
+| Koekjes voor Dikke Dirk | 3 | 5 | 7 |
+| Politie ziet je tot | 10 blokken | 14 blokken | 18 blokken |
+| Ze herkennen je | na bijna een seconde | heel snel | meteen |
+| Ze zoeken je nog | 3 seconden | 6 seconden | 10 seconden |
+| Rennen | rustig | snel | supersnel |
+| Opdrachtkamers | altijd veilig | alleen als je niet gezocht wordt | alleen als je niet gezocht wordt |
+| Gepakt | houweel en gat blijven | houweel weg, muur weer dicht | houweel weg, muur weer dicht |
 
 Je sleutels houd je altijd. De politiekamer is nooit veilig.
 
@@ -40,8 +44,8 @@ Je sleutels houd je altijd. De politiekamer is nooit veilig.
 - Tik op boeven voor tips. Haal de hendel naast een celdeur over en die boef leidt de politie af.
 
 ## Commando's
-- `/function gevangenis` opnieuw beginnen
-- `/function gevangenis_moeilijk` en `/function gevangenis_makkelijk` kies hoe moeilijk het is
+- `/function gevangenis` opnieuw beginnen en kiezen hoe moeilijk het is
+- `/function gevangenis_makkelijk`, `gevangenis_medium` of `gevangenis_hard` kiezen zonder menu
 - `/function gevangenis_hulp` welke opdrachten zijn er nog, en waar
 - `/function gevangenis_bouw` een nieuwe gevangenis op de plek waar je staat (125 blokken breed)
 - `/function gevangenis_test` zegt wat er wel en niet werkt

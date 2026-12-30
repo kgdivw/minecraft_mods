@@ -79,6 +79,37 @@
             }
           ]
         }
+      },
+      "gv:jacht_hard": {
+        "minecraft:behavior.melee_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.6,
+          "track_target": true
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 32.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "has_tag",
+                "subject": "other",
+                "value": "gv_gezocht"
+              },
+              "max_dist": 32
+            },
+            {
+              "filters": {
+                "test": "has_tag",
+                "subject": "other",
+                "value": "gv_vrij"
+              },
+              "max_dist": 32
+            }
+          ]
+        }
       }
     },
     "components": {
@@ -196,6 +227,13 @@
           ]
         }
       },
+      "gv:jaag_hard": {
+        "add": {
+          "component_groups": [
+            "gv:jacht_hard"
+          ]
+        }
+      },
       "gv:jaag": {
         "add": {
           "component_groups": [
@@ -207,7 +245,8 @@
         "remove": {
           "component_groups": [
             "gv:jacht",
-            "gv:jacht_snel"
+            "gv:jacht_snel",
+            "gv:jacht_hard"
           ]
         }
       }

@@ -16,7 +16,7 @@ BP_DATA = "a5a1b0f3-3a5e-4f55-8d61-27f4b1c9d702"
 BP_SCRIPT = "c41c8f8e-9f0d-4b7a-b1a6-5e20d3ac7b13"
 RP_KOP = "7e8d5b16-20c4-4e9b-a3f7-91c6ee04fd58"
 RP_RES = "d2f60c39-b847-4a1d-86e5-3b7a90f2ce61"
-VERSIE = [1, 2, 0]
+VERSIE = [1, 3, 0]
 ENGINE = [1, 21, 0]
 
 HUID = (214, 164, 128)
@@ -91,12 +91,13 @@ def maak_entity(sid, s):
                     {"filters": {"test": "has_tag", "subject": "other", "value": tag}, "max_dist": 32}
                     for tag in ("gv_gezocht", "gv_vrij")]},
         }
-        # De moeilijke stand: dezelfde jacht, maar sneller.
-        groepen["gv:jacht_snel"] = dict(groepen["gv:jacht"], **{
-            "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.4, "track_target": True}})
-        events["gv:jaag_snel"] = {"add": {"component_groups": ["gv:jacht_snel"]}}
+        # Medium en hard: dezelfde jacht, maar sneller.
+        for soort, snelheid in (("snel", 1.4), ("hard", 1.6)):
+            groepen["gv:jacht_" + soort] = dict(groepen["gv:jacht"], **{
+                "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": snelheid, "track_target": True}})
+            events["gv:jaag_" + soort] = {"add": {"component_groups": ["gv:jacht_" + soort]}}
         events["gv:jaag"] = {"add": {"component_groups": ["gv:jacht"]}}
-        events["gv:rustig"] = {"remove": {"component_groups": ["gv:jacht", "gv:jacht_snel"]}}
+        events["gv:rustig"] = {"remove": {"component_groups": ["gv:jacht", "gv:jacht_snel", "gv:jacht_hard"]}}
     else:
         groepen["gv:rennen"] = {
             "minecraft:movement": {"value": 0.34},
@@ -282,10 +283,11 @@ def maak_icoon():
     bewaar(img, "RP/pack_icon.png")
 
 
-FUNCTIES = {"gevangenis": ("start", "Opnieuw beginnen: iedereen terug in de cel."),
+FUNCTIES = {"gevangenis": ("start", "Opnieuw beginnen: iedereen terug in de cel en kiezen hoe moeilijk het is."),
             "gevangenis_bouw": ("bouw", "Bouwt een nieuwe gevangenis op de plek waar jij staat."),
             "gevangenis_makkelijk": ("makkelijk", "Makkelijke stand: 4 sleutels en rustige politie."),
-            "gevangenis_moeilijk": ("moeilijk", "Moeilijke stand: 6 sleutels en snelle politie."),
+            "gevangenis_medium": ("medium", "Medium: 6 sleutels en snelle politie."),
+            "gevangenis_hard": ("hard", "Hard: alle 7 sleutels en supersnelle politie."),
             "gevangenis_hulp": ("hulp", "Laat zien welke opdrachten er nog zijn en waar."),
             "gevangenis_test": ("test", "Zelftest: zegt in de chat wat er wel en niet werkt.")}
 
@@ -298,7 +300,8 @@ def maak_rest():
                    "uuid": BP_KOP, "version": VERSIE, "min_engine_version": ENGINE},
         "modules": [{"type": "data", "uuid": BP_DATA, "version": VERSIE},
                     {"type": "script", "uuid": BP_SCRIPT, "version": VERSIE, "language": "javascript", "entry": "scripts/main.js"}],
-        "dependencies": [{"module_name": "@minecraft/server", "version": "2.0.0"}, {"uuid": RP_KOP, "version": VERSIE}]})
+        "dependencies": [{"module_name": "@minecraft/server", "version": "2.0.0"},
+                         {"module_name": "@minecraft/server-ui", "version": "2.0.0"}, {"uuid": RP_KOP, "version": VERSIE}]})
     schrijf("RP/manifest.json", {
         "format_version": 2,
         "header": {"name": "Ontsnap uit de Gevangenis Resource Pack", "description": "Hoe de politie en de boeven eruitzien.",

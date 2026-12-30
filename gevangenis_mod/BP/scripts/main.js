@@ -1,4 +1,5 @@
 import { world, system, ItemStack } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
 import { bouw, bouwFout, houdGeladen, blok, schrijfBord } from "./bouwer.js";
 import * as Plek from "./gevangenis.js";
 
@@ -16,14 +17,17 @@ import * as Plek from "./gevangenis.js";
 //  Pakken ze je, dan ga je terug naar je cel, maar je sleutels
 //  mag je houden. Sluipen helpt: dan zien ze je minder snel.
 //
-//  Commando's: /function gevangenis        opnieuw beginnen
+//  Als je begint, kies je hoe moeilijk het is: makkelijk, medium
+//  of hard.
+//
+//  Commando's: /function gevangenis        opnieuw beginnen en kiezen
 //              /function gevangenis_bouw   nieuwe gevangenis hier
-//              /function gevangenis_makkelijk of gevangenis_moeilijk
+//              /function gevangenis_makkelijk, _medium of _hard
 //              /function gevangenis_hulp   welke opdrachten zijn er nog?
 //              /function gevangenis_test   wat werkt er wel en niet?
 // ============================================================
 
-const VERSIE = "1.2.0";
+const VERSIE = "1.3.0";
 const SLEUTEL = "gv:sleutel";
 const KOEKJE = "minecraft:cookie";
 const HOUWEEL = "minecraft:iron_pickaxe";
@@ -31,27 +35,35 @@ const HOUWEELNAAM = "§r§6Ontsnap-pikhouweel";
 const BEWAAR = "gv:gevangenis", P_VRIJ = "gv:vrij", P_MODUS = "gv:modus", P_VOORTGANG = "gv:voortgang";
 const T_GEZOCHT = "gv_gezocht", T_JAAGT = "gv_jaagt", T_TOREN = "gv_toren", T_VRIJ = "gv_vrij", T_SLAPER = "gv_slaper", T_DIRK = "gv_dirk";
 
-// Hoe moeilijk is het? Kiezen kan met /function gevangenis_makkelijk of
-// /function gevangenis_moeilijk. Tijden zijn in tikken (20 per seconde).
+// Hoe moeilijk is het? Dat kies je in het menu als je begint. Tijden zijn in tikken (20 per seconde).
 const NIVEAUS = {
     makkelijk: {
-        naam: "§amakkelijk", sleutels: 4, koekjes: 3,
+        naam: "§amakkelijk", knop: "§2Makkelijk\n§84 sleutels, rustige politie", sleutels: 4, koekjes: 3,
         zicht: 10, sluip: 3.5,     // zo ver ziet de politie je (gewoon / als je sluipt)
         bedenk: 15, kwijt: 60,     // zo snel herkennen ze je / zo lang blijven ze zoeken
         pak: 1.4, jaag: "gv:jaag",
         rood: 35, genade: 10,      // zo lang is een strook rood / zo lang mag je er nog af
         streng: false              // streng: houweel kwijt, muur dicht, ook jagen in de kamers
     },
-    moeilijk: {
-        naam: "§cmoeilijk", sleutels: 6, koekjes: 5,
+    medium: {
+        naam: "§emedium", knop: "§6Medium\n§86 sleutels, snelle politie", sleutels: 6, koekjes: 5,
         zicht: 14, sluip: 5,
         bedenk: 5, kwijt: 120,
         pak: 1.7, jaag: "gv:jaag_snel",
         rood: 55, genade: 6,
         streng: true
+    },
+    hard: {
+        naam: "§chard", knop: "§4Hard\n§8alle 7 sleutels, supersnelle politie", sleutels: 7, koekjes: 7,
+        zicht: 18, sluip: 6.5,
+        bedenk: 0, kwijt: 200,
+        pak: 2, jaag: "gv:jaag_hard",
+        rood: 65, genade: 5,
+        streng: true
     }
 };
-const N = () => NIVEAUS[G && G.niveau] || NIVEAUS.moeilijk;
+const niveau = () => (G && NIVEAUS[G.niveau] ? G.niveau : "medium");
+const N = () => NIVEAUS[niveau()];
 
 const BOEVEN = ["boef", "boef_rood", "boef_oud"];
 const TIPS = [
@@ -60,7 +72,7 @@ const TIPS = [
     "In een opdrachtkamer laat de politie je met rust. Goede verstopplek!",
     "Haal de hendel naast een celdeur over! Dan rent die boef weg en let de politie op hem.",
     "Agenten kijken vooral naar voren. Loop achter ze langs!",
-    "Je hebt niet alle zeven sleutels nodig. Sla gerust een moeilijke opdracht over.",
+    "Dikke Dirk geeft je een sleutel als je hem genoeg koekjes brengt.",
     "Ik zit hier omdat ik alle koekjes van de burgemeester heb opgegeten."
 ];
 const ROEP = ["Hé! Jij daar! Blijf staan!", "ALARM! Een ontsnapping!", "Stop! Politie!", "Terug naar je cel, jij!"];
@@ -69,6 +81,7 @@ let G = null;                // de gevangenis (wordt bewaard)
 let bezig = false;           // wordt er gebouwd?
 let klaar = false;           // staat iedereen op zijn plek?
 let poortOpen = false;
+let kiezen = null;           // staat het keuzemenu open? { naam, klaar }
 let laatsteFout = "";
 const spelers = new Map();   // naam -> { cel, start, gepakt, gezien, klaar, argwaan, plek }
 const vrijeBoeven = new Map(); // celnummer -> id van de boef die losloopt
@@ -390,7 +403,7 @@ function naarCel(p, nr) {
 }
 
 function begin(p, verder) {
-    if (!G || !klaar) return;
+    if (!G || !klaar || kiezen) return;
     const bezet = new Set([...spelers.entries()].filter(([n]) => n !== p.name).map(([, s]) => s.cel));
     let nr = Plek.SPELERCELLEN.find((c) => !bezet.has(c));
     if (nr === undefined) nr = Plek.SPELERCELLEN[0];
@@ -419,7 +432,7 @@ function begin(p, verder) {
     p.sendMessage("§6[Gevangenis] §fJe zit vast! De ijzeren deur gaat alleen open met de §ehendel aan de buitenkant§f.");
     p.sendMessage("§6[Gevangenis] §fKijk eens goed rond in je cel. Er ligt vast iets in de §eoven§f...");
     p.sendMessage("§6[Gevangenis] §fBuiten je cel zijn §e" + Object.keys(Plek.OPDRACHTEN).length + " opdrachten§f. Elke opdracht geeft een sleutel. Met §e" + N().sleutels + " sleutels§f gaat de poort open!");
-    p.sendMessage("§7Het staat op " + N().naam + "§7. Wisselen: §f/function gevangenis_" + (N().streng ? "makkelijk" : "moeilijk"));
+    p.sendMessage("§7Het staat op " + N().naam + "§7. Anders? Typ §f/function gevangenis§7 en kies opnieuw.");
     p.sendMessage("§7Onderin zie je waar je heen kunt. Sluip langs de politie en tik op boeven voor tips.");
 }
 function herstelCel(nr) {
@@ -440,15 +453,69 @@ function allesDicht() {
 
 function poortBorden() {
     schrijfBord(ow(), hoek([5, 2, 55]), ["§lDE POORT", "Alleen open", "met " + N().sleutels, "sleutels!"]);
-    schrijfBord(ow(), hoek([-1, 2, 55]), ["Er zijn " + Object.keys(Plek.OPDRACHTEN).length, "opdrachten.", "Kies er zelf", N().sleutels + " uit!"]);
+    schrijfBord(ow(), hoek([-1, 2, 55]), ["Er zijn " + Object.keys(Plek.OPDRACHTEN).length, "opdrachten.", ...(N().sleutels < Object.keys(Plek.OPDRACHTEN).length ? ["Kies er zelf", N().sleutels + " uit!"] : ["Doe ze", "allemaal!"])]);
 }
-/** Een ander niveau kiezen: iedereen begint opnieuw. */
-function kiesNiveau(naam) {
-    if (!G || !klaar) { zeg("Er is nog geen gevangenis. Wacht even, of typ /function gevangenis_bouw."); return; }
+/** show() kan "UserBusy" geven als je de chat nog open hebt: dan nog een keer. */
+function toon(form, p, doe, keer) {
+    form.show(p).then((r) => {
+        if (r.canceled && r.cancelationReason === "UserBusy" && (keer || 0) < 120) {
+            system.runTimeout(() => toon(form, p, doe, (keer || 0) + 1), 10);
+            return;
+        }
+        doe(r);
+    }).catch((e) => { laatsteFout = "menu: " + e; doe({ canceled: true }); });
+}
+/** Is er voor dit spel nog niet gekozen (of komt het uit een oude versie)? */
+const moetKiezen = () => G.vraag === true || !NIVEAUS[G.niveau];
+/**
+ * Laat p kiezen hoe moeilijk het is. Tot die tijd zit iedereen in zijn cel
+ * en staat de klok stil. verder: de wereld ging net open, dus wie al bezig
+ * was houdt zijn sleutels (behalve als het niveau verandert).
+ */
+function vraagNiveau(p, verder) {
+    if (!p.isValid) p = world.getAllPlayers()[0];
+    G.vraag = true;
+    bewaar();
+    spelers.clear();
+    if (!p) return;
+    const vrij = (q) => verder && probeer(() => q.getDynamicProperty(P_VRIJ)) === true;
+    world.getAllPlayers().filter((q) => !vrij(q)).forEach((q, i) => {
+        q.removeTag(T_GEZOCHT);
+        if (!verder) {
+            probeer(() => q.setDynamicProperty(P_VOORTGANG, undefined));
+            probeer(() => q.setDynamicProperty(P_VRIJ, false));
+        }
+        naarCel(q, Plek.SPELERCELLEN[i % Plek.SPELERCELLEN.length]);
+        if (q.name !== p.name) q.sendMessage("§6[Gevangenis] §e" + p.name + "§f kiest hoe moeilijk het wordt...");
+    });
+    const beurt = { naam: p.name, klaar: (naam) => {
+        if (kiezen !== beurt) return;      // er is al op een andere manier gekozen
+        const zelfde = naam === niveau();
+        zetNiveau(naam);
+        zeg("De gevangenis staat op " + N().naam + "§f. Succes!");
+        for (const q of world.getAllPlayers()) if (!vrij(q)) begin(q, verder && zelfde);
+    } };
+    kiezen = beurt;
+    const namen = Object.keys(NIVEAUS);
+    const gelukt = probeer(() => {
+        const form = new ActionFormData().title("Hoe moeilijk?").body("Kies hoe moeilijk het ontsnappen wordt. Het geldt voor iedereen.");
+        for (const n of namen) form.button(NIVEAUS[n].knop);
+        toon(form, p, (r) => beurt.klaar(r.canceled || !namen[r.selection] ? niveau() : namen[r.selection]));
+        return true;
+    }, "keuzemenu");
+    if (!gelukt) beurt.klaar(niveau());
+}
+function zetNiveau(naam) {
+    kiezen = null;
     G.niveau = naam;
-    G.record = null;             // een tijd op makkelijk telt niet mee voor moeilijk
+    G.vraag = false;
     bewaar();
     for (const a of agenten()) stopJacht(a);
+}
+/** Een niveau kiezen met een commando: iedereen begint opnieuw. */
+function kiesNiveau(naam) {
+    if (!G || !klaar) { zeg("Er is nog geen gevangenis. Wacht even, of typ /function gevangenis_bouw."); return; }
+    zetNiveau(naam);
     spelers.clear();
     allesDicht();
     zeg("De gevangenis staat nu op " + N().naam + "§f. Iedereen begint opnieuw!");
@@ -463,7 +530,7 @@ function gepakt(p, reden) {
     s.argwaan = 0;
     p.removeTag(T_GEZOCHT);
     onthoud(p);
-    // Je sleutels houd je altijd. Is het moeilijk, dan ben je je pikhouweel
+    // Je sleutels houd je altijd. Op medium en hard ben je je pikhouweel
     // kwijt en is de muur weer heel (er ligt wel een nieuwe in de oven).
     if (N().streng) {
         const c = rugzak(p);
@@ -492,15 +559,17 @@ function ontsnapt(p) {
     }
     const l = p.location;
     probeer(() => p.setSpawnPoint({ dimension: ow(), x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }));
-    const record = !G.record || tijd < G.record.tijd;
-    if (record) { G.record = { tijd: tijd, naam: p.name }; bewaar(); }
+    // Elk niveau heeft zijn eigen record.
+    if (!G.records) G.records = {};
+    const oud = G.records[niveau()], record = !oud || tijd < oud.tijd;
+    if (record) { G.records[niveau()] = { tijd: tijd, naam: p.name }; bewaar(); }
     titel(p, "§aONTSNAPT!", "§fin " + klok(tijd) + ", " + s.gepakt + "x gepakt");
     geluid(p, "random.levelup");
     for (let i = 0; i < 6; i++) system.runTimeout(() => {
         probeer(() => ow().spawnEntity("minecraft:fireworks_rocket", { x: l.x + Math.random() * 8 - 4, y: l.y + 1, z: l.z + Math.random() * 8 - 4 }));
     }, i * 12);
-    zeg("§a" + p.name + " is ontsnapt§f in §e" + klok(tijd) + "§f!" + (record ? " §6Dat is een nieuw record!" : " Het record is " + klok(G.record.tijd) + " van " + G.record.naam + "."));
-    p.sendMessage("§7Nog een keer? Typ §f/function gevangenis§7. Kies dan eens andere opdrachten!");
+    zeg("§a" + p.name + " is ontsnapt§f in §e" + klok(tijd) + "§f op " + N().naam + "§f!" + (record ? " §6Dat is een nieuw record!" : " Het record is " + klok(oud.tijd) + " van " + oud.naam + "."));
+    p.sendMessage("§7Nog een keer? Typ §f/function gevangenis§7." + (niveau() === "hard" ? " Jij bent een echte ontsnapkoning!" : " Durf je het ook moeilijker?"));
 }
 
 // ============================================================
@@ -631,7 +700,7 @@ function speel() {
         }
         kijkOpdrachten(p, s);
         const gezocht = p.hasTag(T_GEZOCHT);
-        // In de moeilijke stand rennen ze je ook een opdrachtkamer in achterna.
+        // Op medium en hard rennen ze je ook een opdrachtkamer in achterna.
         const rust = veilig(p) && !(N().streng && gezocht);
         let argwaan = false;
         if (!rust) for (const a of politie) {
@@ -744,6 +813,7 @@ function bouwGevangenis(p) {
     if (p.dimension.id !== "minecraft:overworld") { p.sendMessage("§cDat kan alleen in de gewone wereld."); return; }
     bezig = true;
     klaar = false;
+    kiezen = null;
     spelers.clear();
     const l = p.location;
     let y = Math.floor(l.y);
@@ -762,7 +832,7 @@ function bouwGevangenis(p) {
     wachtGeladen(o, () => bouw(ow(), Plek.plan(o), system, (pct) => {
         for (const q of world.getAllPlayers()) probeer(() => q.onScreenDisplay.setActionBar("§6Gevangenis bouwen... " + pct + "%"));
     }, (fouten, totaal) => {
-        G = { v: Plek.BOUWVERSIE, niveau: G ? G.niveau : undefined, o: o, gen: G ? G.gen : 0, record: G && G.v === Plek.BOUWVERSIE ? G.record : null, draai: 0 };
+        G = { v: Plek.BOUWVERSIE, niveau: G ? G.niveau : undefined, o: o, gen: G ? G.gen : 0, records: G && G.v === Plek.BOUWVERSIE ? G.records : undefined, draai: 0 };
         const dicht = zoekDraai();
         Plek.CELLEN.forEach((c, nr) => zetDeur(nr, false));
         bezig = false;
@@ -770,7 +840,7 @@ function bouwGevangenis(p) {
         klaar = true;
         if (fouten > 0) zeg("§8" + fouten + " van de " + totaal + " bouwstappen lukten niet: " + bouwFout());
         if (!dicht) zeg("§8De celdeuren staan misschien scheef. Typ /function gevangenis_test.");
-        for (const q of world.getAllPlayers()) if (q.dimension.id === "minecraft:overworld") begin(q);
+        vraagNiveau(p);
     }));
 }
 
@@ -789,9 +859,11 @@ function wordWakker() {
     });
 }
 function terugInSpel(p) {
+    if (kiezen) return;          // zodra er gekozen is, doet deze speler vanzelf mee
     if (probeer(() => p.getDynamicProperty(P_VRIJ)) === true) {
         p.sendMessage("§6[Gevangenis] §fJe bent vrij! Nog een keer ontsnappen? Typ §e/function gevangenis§f.");
-    } else begin(p, true);
+    } else if (moetKiezen() && !spelers.size) vraagNiveau(p, true);
+    else begin(p, true);
 }
 
 // ============================================================
@@ -812,13 +884,10 @@ function kijkCommando() {
         if (!G) laad();
         if (!G || verouderd()) { bouwGevangenis(p); return; }
         if (!klaar) { zeg("Nog heel even wachten..."); return; }
-        spelers.clear();
-        allesDicht();
-        for (const q of world.getAllPlayers()) begin(q);
+        vraagNiveau(p);
     });
     doe("hulp", () => { if (G && klaar) for (const q of world.getAllPlayers()) hulp(q); });
-    doe("makkelijk", () => kiesNiveau("makkelijk"));
-    doe("moeilijk", () => kiesNiveau("moeilijk"));
+    for (const n in NIVEAUS) doe(n, () => kiesNiveau(n));
     doe("test", () => zelftest(p));
 }
 
@@ -826,6 +895,7 @@ function zelftest(p) {
     const r = (naam, ok, extra) => world.sendMessage((ok ? "§aok   §f" : "§cFOUT §f") + naam + (extra ? " §7" + extra : ""));
     world.sendMessage("§6--- Ontsnap uit de Gevangenis " + VERSIE + " ---");
     r("item sleutel", !!probeer(() => new ItemStack(SLEUTEL, 1), "sleutel"));
+    r("keuzemenu", !!probeer(() => new ActionFormData().title("test"), "keuzemenu"), "staat op " + niveau());
     const l = p.location;
     for (const s of ["agent", "directeur"].concat(BOEVEN)) {
         const e = probeer(() => p.dimension.spawnEntity("gv:" + s, { x: l.x, y: l.y + 1, z: l.z }), "spawnen " + s);
@@ -866,7 +936,15 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
         terugInSpel(p);
     }, 40);
 });
-world.afterEvents.playerLeave.subscribe((ev) => { spelers.delete(ev.playerName); });
+world.afterEvents.playerLeave.subscribe((ev) => {
+    spelers.delete(ev.playerName);
+    // Ging degene die mocht kiezen weg? Dan spelen de anderen gewoon door.
+    if (kiezen && kiezen.naam === ev.playerName) system.run(() => {
+        if (!kiezen || kiezen.naam !== ev.playerName) return;
+        if (world.getAllPlayers().length) kiezen.klaar(niveau());
+        else kiezen = null;
+    });
+});
 
 // In de gevangenis gaan alleen muren met barsten kapot, en alleen met een
 // pikhouweel. Hier mogen we nog niets veranderen: dat doet system.run.
