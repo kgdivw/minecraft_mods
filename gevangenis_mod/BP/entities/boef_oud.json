@@ -20,11 +20,11 @@
       },
       "gv:rennen": {
         "minecraft:movement": {
-          "value": 0.34
+          "value": 0.3
         },
         "minecraft:behavior.random_stroll": {
           "priority": 1,
-          "speed_multiplier": 1.2,
+          "speed_multiplier": 1.0,
           "interval": 1,
           "xz_dist": 16,
           "y_dist": 1

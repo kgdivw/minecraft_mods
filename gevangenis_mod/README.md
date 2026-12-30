@@ -41,6 +41,8 @@ Je sleutels houd je altijd. De politiekamer is nooit veilig.
 
 ## Politie en boeven
 - Er zijn 24 agenten, met een directeur en torenwachters. Sluipen helpt.
+- Soms breekt een boef zelf uit. Dan gaat de politie achter hem aan en brengt ze hem terug.
+  Zolang ze hem najagen, letten die agenten minder op jou.
 - Tik op boeven voor tips. Haal de hendel naast een celdeur over en die boef leidt de politie af.
 
 ## Commando's

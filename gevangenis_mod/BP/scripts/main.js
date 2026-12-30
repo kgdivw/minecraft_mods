@@ -27,7 +27,7 @@ import * as Plek from "./gevangenis.js";
 //              /function gevangenis_test   wat werkt er wel en niet?
 // ============================================================
 
-const VERSIE = "1.3.0";
+const VERSIE = "1.4.0";
 const SLEUTEL = "gv:sleutel";
 const KOEKJE = "minecraft:cookie";
 const HOUWEEL = "minecraft:iron_pickaxe";
@@ -71,6 +71,7 @@ const TIPS = [
     "Als je sluipt, ziet de politie je bijna niet.",
     "In een opdrachtkamer laat de politie je met rust. Goede verstopplek!",
     "Haal de hendel naast een celdeur over! Dan rent die boef weg en let de politie op hem.",
+    "Soms breekt er een boef uit. Let de politie op hem? Dan is dat jouw kans!",
     "Agenten kijken vooral naar voren. Loop achter ze langs!",
     "Dikke Dirk geeft je een sleutel als je hem genoeg koekjes brengt.",
     "Ik zit hier omdat ik alle koekjes van de burgemeester heb opgegeten."
@@ -84,7 +85,12 @@ let poortOpen = false;
 let kiezen = null;           // staat het keuzemenu open? { naam, klaar }
 let laatsteFout = "";
 const spelers = new Map();   // naam -> { cel, start, gepakt, gezien, klaar, argwaan, plek }
-const vrijeBoeven = new Map(); // celnummer -> id van de boef die losloopt
+// Boeven die proberen te ontsnappen: celnummer (of "lucht3" voor een boef op
+// de binnenplaats) -> sinds welke tik. De politie jaagt ook op hen!
+const vrijeBoeven = new Map();
+const MAX_LOS = 2;           // zoveel boeven breken er hoogstens tegelijk zelf uit
+const BOEFTIJD = 900;        // na zoveel tikken geeft een boef het op
+let volgendeUitbraak = 0;
 const klik = new Map();
 
 const ow = () => world.getDimension("overworld");
@@ -274,7 +280,8 @@ function kijkHendels() {
 //  POLITIE EN BOEVEN
 // ============================================================
 const agenten = () => ow().getEntities({ families: ["gv_politie"] }).filter((e) => !e.hasTag(T_SLAPER));
-const boefVan = (nr) => ow().getEntities({ tags: ["cel" + nr] }).find((e) => e.hasTag("g" + G.gen));
+const boefTag = (nr) => (typeof nr === "number" ? "cel" + nr : nr);
+const boefVan = (nr) => ow().getEntities({ tags: [boefTag(nr)] }).find((e) => e.hasTag("g" + G.gen));
 
 function maak(soort, plek, tags, naam) {
     return probeer(() => {
@@ -304,7 +311,7 @@ function maakVolk() {
         n++;
         probeer(() => e.triggerEvent("gv:toren"));
     }
-    Plek.LUCHTEN.forEach((p, i) => { if (maak(BOEVEN[i % 3], p, [], "§6Boef")) n++; });
+    Plek.LUCHTEN.forEach((p, i) => { if (maak(BOEVEN[i % 3], p, ["lucht" + i], "§6Boef")) n++; });
     bewaar();
     const totaal = Plek.AGENTEN.length + Plek.BOEFCELLEN.length + 2 + Plek.LUCHTEN.length;
     if (n < totaal) zeg("§8" + n + " van de " + totaal + " mensen staan klaar. " + laatsteFout);
@@ -313,21 +320,56 @@ function maakVolk() {
 function laatBoefLos(nr) {
     const e = boefVan(nr);
     if (!e) return;
-    vrijeBoeven.set(nr, e.id);
+    vrijeBoeven.set(nr, system.currentTick);
     e.addTag(T_VRIJ);
     probeer(() => e.triggerEvent("gv:los"));
     // Hij rent meteen naar buiten.
     probeer(() => e.teleport(midden([Plek.CELLEN[nr].x, 1, -11])));
     for (const p of world.getAllPlayers()) p.sendMessage("§6Boef: §f" + kies(["Dank je! Ik leid ze af!", "VRIJHEID! Pak me dan!", "Ha! Mij pakken jullie niet!"]));
 }
+/** Zeg iets tegen de spelers die er vlakbij zijn. */
+function roep(plek, tekst) {
+    for (const p of bezigen()) if (afstand(p.location, plek) < 35) p.sendMessage(tekst);
+}
+/** Af en toe probeert een boef zelf te ontsnappen. Dan moet de politie erachteraan. */
+function boefBreektUit() {
+    if (vrijeBoeven.size >= MAX_LOS) return;
+    const bezet = new Set([...spelers.values()].map((s) => s.cel));
+    const nr = kies([...Plek.BOEFCELLEN.filter((c) => !bezet.has(c)), ...Plek.LUCHTEN.map((l, i) => "lucht" + i)].filter((k) => !vrijeBoeven.has(k)));
+    const e = boefVan(nr);
+    if (!e) return;
+    vrijeBoeven.set(nr, system.currentTick);
+    e.addTag(T_VRIJ);
+    probeer(() => e.triggerEvent("gv:los"));
+    if (typeof nr === "number") {
+        const c = Plek.CELLEN[nr];
+        probeer(() => ow().getBlock(hoek(c.hendel)).setPermutation(blok("hendel", { lever_direction: c.hendelkant, open_bit: true })), "hendel");
+        zetDeur(nr, true);
+        probeer(() => e.teleport(midden([c.x, 1, -11])));
+    }
+    roep(e.location, "§6Boef: §f" + kies(["Nu of nooit... RENNEN!", "Ik ga ervandoor!", "Jullie krijgen mij niet!"]));
+    roep(e.location, "§9Agent: §f" + kies(["Hé! Er ontsnapt een boef! Erachteraan!", "Grijp die boef!", "Stop, dief!"]));
+}
 function boefTerug(nr) {
     const e = boefVan(nr);
     vrijeBoeven.delete(nr);
-    sluitCel(nr);
+    if (typeof nr === "number") {
+        // Ben jij net in zijn cel aan het rondkijken? Dan sluiten we je niet op.
+        for (const p of bezigen()) if (inCel(p, nr) && spelers.get(p.name).cel !== nr) {
+            probeer(() => p.teleport(midden([Plek.CELLEN[nr].x, 1, -11])));
+            p.sendMessage("§9Agent: §fWegwezen, dit is jouw cel niet!");
+        }
+        sluitCel(nr);
+    }
     if (!e) return;
     e.removeTag(T_VRIJ);
     probeer(() => e.triggerEvent("gv:vast"));
-    probeer(() => e.teleport(midden(Plek.CELLEN[nr].midden)));
+    probeer(() => e.teleport(midden(typeof nr === "number" ? Plek.CELLEN[nr].midden : Plek.LUCHTEN[+nr.substring(5)])));
+}
+function boefGepakt(nr) {
+    const e = boefVan(nr);
+    if (e) roep(e.location, "§9Agent: §f" + kies(["Hebbes! Jij gaat terug, boef.", "Gepakt! Mooi geprobeerd.", "Niet zo snel, dief!"]));
+    boefTerug(nr);
 }
 function gaJagen(e) {
     if (e.hasTag(T_JAAGT) || e.hasTag(T_TOREN)) return;
@@ -448,7 +490,9 @@ function allesDicht() {
     vulKoekkisten();
     nieuweCode();
     poortBorden();
-    Plek.CELLEN.forEach((c, nr) => { if (vrijeBoeven.has(nr)) boefTerug(nr); else if (hendelOm(nr)) sluitCel(nr); });
+    for (const nr of [...vrijeBoeven.keys()]) boefTerug(nr);
+    Plek.CELLEN.forEach((c, nr) => { if (hendelOm(nr)) sluitCel(nr); });
+    volgendeUitbraak = system.currentTick + 300;
 }
 
 function poortBorden() {
@@ -740,18 +784,23 @@ function speel() {
         }
     }
 
-    // Losgelaten boeven: de dichtstbijzijnde agenten gaan erachteraan.
+    // Boeven op de vlucht: de dichtstbijzijnde agenten gaan erachteraan.
+    const opJacht = new Set();
     for (const nr of [...vrijeBoeven.keys()]) {
         const e = boefVan(nr);
-        if (!e) { vrijeBoeven.delete(nr); sluitCel(nr); continue; }
-        const dicht = politie.filter((a) => !a.hasTag(T_TOREN)).sort((a, b) => afstand(a.location, e.location) - afstand(b.location, e.location)).slice(0, 3);
-        for (const a of dicht) gaJagen(a);
-        if (dicht.length && afstand(dicht[0].location, e.location) < N().pak) {
+        if (!e) { boefTerug(nr); continue; }
+        // Wie al jaagt krijgt voorrang, anders wisselen ze steeds van agent.
+        const ver = (a) => afstand(a.location, e.location) - (a.hasTag(T_JAAGT) ? 6 : 0);
+        const dicht = politie.filter((a) => !a.hasTag(T_TOREN)).sort((a, b) => ver(a) - ver(b)).slice(0, 3);
+        for (const a of dicht) { gaJagen(a); opJacht.add(a.id); }
+        if (dicht.some((a) => afstand(a.location, e.location) < N().pak)) boefGepakt(nr);
+        else if (nu - vrijeBoeven.get(nr) > BOEFTIJD) {
+            roep(e.location, "§6Boef: §fPfff, ik ben moe. Ik geef het op!");
             boefTerug(nr);
-            for (const p of wie) p.sendMessage("§9Agent: §fHebbes! Terug je cel in, boef.");
         }
     }
-    if (!vrijeBoeven.size && !wie.some((p) => p.hasTag(T_GEZOCHT))) for (const a of politie) stopJacht(a);
+    // Niemand meer om achterna te zitten? Dan terug naar hun post.
+    if (!wie.some((p) => p.hasTag(T_GEZOCHT))) for (const a of politie) if (!opJacht.has(a.id)) stopJacht(a);
 }
 
 /** Elke seconde: klok in beeld, politie terug naar hun post, geen monsters. */
@@ -775,6 +824,10 @@ function seconde() {
         if (inCel(p, s.cel) && !heeft(p, (it) => it.typeId === HOUWEEL) && !teSnel(p, "oven", 100)) vulOven(s.cel);
     }
     if (system.currentTick % 200 < 20) vulKoekkisten();
+    if (system.currentTick >= volgendeUitbraak) {
+        volgendeUitbraak = system.currentTick + 400 + Math.floor(Math.random() * 400);      // elke 20 tot 40 seconden
+        probeer(boefBreektUit, "uitbraak");
+    }
     for (const a of agenten()) {
         if (a.hasTag(T_JAAGT)) continue;
         const i = a.getTags().find((t) => /^post\d+$/.test(t));
@@ -999,6 +1052,11 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
     const a = ev.damagingEntity, b = ev.hitEntity;
     if (!a || !b) return;
     if (a.typeId === "minecraft:player" && isVanOns(b)) system.run(() => praat(a, b));
+    // Een agent die een vluchtende boef raakt, heeft hem te pakken.
+    if (isVanOns(a) && isVanOns(b) && b.hasTag(T_VRIJ)) system.run(() => {
+        const nr = [...vrijeBoeven.keys()].find((k) => b.hasTag(boefTag(k)));
+        if (nr !== undefined) boefGepakt(nr);
+    });
     // Een agent die jou raakt, heeft je te pakken.
     if (b.typeId === "minecraft:player" && isVanOns(a) && b.hasTag(T_GEZOCHT)) system.run(() => { if (b.hasTag(T_GEZOCHT)) gepakt(b); });
 });

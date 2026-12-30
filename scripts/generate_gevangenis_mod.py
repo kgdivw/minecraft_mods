@@ -16,7 +16,7 @@ BP_DATA = "a5a1b0f3-3a5e-4f55-8d61-27f4b1c9d702"
 BP_SCRIPT = "c41c8f8e-9f0d-4b7a-b1a6-5e20d3ac7b13"
 RP_KOP = "7e8d5b16-20c4-4e9b-a3f7-91c6ee04fd58"
 RP_RES = "d2f60c39-b847-4a1d-86e5-3b7a90f2ce61"
-VERSIE = [1, 3, 0]
+VERSIE = [1, 4, 0]
 ENGINE = [1, 21, 0]
 
 HUID = (214, 164, 128)
@@ -100,8 +100,9 @@ def maak_entity(sid, s):
         events["gv:rustig"] = {"remove": {"component_groups": ["gv:jacht", "gv:jacht_snel", "gv:jacht_hard"]}}
     else:
         groepen["gv:rennen"] = {
-            "minecraft:movement": {"value": 0.34},
-            "minecraft:behavior.random_stroll": {"priority": 1, "speed_multiplier": 1.2, "interval": 1, "xz_dist": 16, "y_dist": 1}}
+            # Iets langzamer dan de politie op medium: ze moeten hem kunnen pakken.
+            "minecraft:movement": {"value": 0.3},
+            "minecraft:behavior.random_stroll": {"priority": 1, "speed_multiplier": 1.0, "interval": 1, "xz_dist": 16, "y_dist": 1}}
         events["gv:los"] = {"remove": {"component_groups": ["gv:wandel"]}, "add": {"component_groups": ["gv:rennen"]}}
         events["gv:vast"] = {"remove": {"component_groups": ["gv:rennen"]}, "add": {"component_groups": ["gv:wandel"]}}
     schrijf("BP/entities/%s.json" % sid, {"format_version": "1.20.0", "minecraft:entity": {
