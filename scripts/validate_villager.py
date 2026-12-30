@@ -63,7 +63,7 @@ def main():
 
     volk = set(re.findall(r"^    (\w+): \{", js["volk"], re.M)) | set(re.findall(r'^    (\w+): "', js["volk"], re.M))
     gemaakt = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(MOD, "BP", "entities", "*.json"))}
-    eis(volk == gemaakt, "volk.js en de entities kloppen met elkaar (%d soorten)" % len(gemaakt))
+    eis(volk | {"gooizwaard"} == gemaakt, "volk.js en de entities kloppen met elkaar (%d soorten)" % len(gemaakt))
     lang = lees("RP/texts/nl_NL.lang")
     modellen = {}
     for p in glob.glob(os.path.join(MOD, "RP", "models", "entity", "*.json")):

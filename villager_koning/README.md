@@ -22,7 +22,7 @@ allebei op dezelfde plek.
 | --- | --- |
 | **Koningsscepter** | Tik ermee in de lucht of op het gras voor het koningsmenu |
 | **Koningsmantel** | Zo zie je eruit als villager met een kroon, en je wordt sterk |
-| **Koningszwaard** | Een heel sterk zwaard van smaragd |
+| **Koningszwaard** | Een heel sterk zwaard van smaragd. In een gevecht kun je ermee gooien! |
 | **Dorpsbel** | Staat op het plein. Tik erop en iedereen komt naar je toe |
 
 ## Jouw volk
@@ -65,6 +65,10 @@ Soms komt er een verkenner: de pillagers komen eraan! Jij kiest: zelf aanvallen,
 verdedigen, of vrede kopen met 10 smaragden. Zelf beginnen kan ook altijd met je scepter:
 *Val het pillagerkamp aan* of *Laat de pillagers hier komen*. Versla de golven en dan **de
 Pillager Koning**.
+
+**Zwaard gooien:** hou in een gevecht je Koningszwaard vast en gebruik het (lang drukken op
+een tablet, rechtermuisknop op een computer). Het vliegt draaiend weg, raakt alle pillagers
+op zijn weg en komt vanzelf terug. Dat kan als zij bij jou komen en ook in hun kamp.
 
 Win je in hun kamp, dan gaat de kooi open: de gevangen dorpeling komt bij jou wonen. Het
 kamp wordt elke keer sterker, en jouw schat groter. Vanaf niveau 10 vechten er ravagers

@@ -426,6 +426,7 @@ jobs:
             - Bouw nieuwe huizen, dan kunnen er meer dorpelingen in je dorp wonen
             - Luid de dorpsbel en iedereen komt naar je toe
             - Jij maakt alle regels: kies wetten of typ ze zelf
+            - Gooi in een gevecht je Koningszwaard: het raakt pillagers en komt vanzelf terug
             - Vecht tegen de pillagers en hun koning, en bevrijd dorpelingen uit de kooi
             - Werkt er iets niet? Doe `/function villager_test`
             - Makkelijkst: open `VillagerKoning.mcworld`, daar zit alles al in en aan

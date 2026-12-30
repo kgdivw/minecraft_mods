@@ -18,7 +18,7 @@ import { WETTEN, TOVERWOORDEN, MAX_EIGEN, MAX_LETTERS, standaardWetten, maakNetj
 //                - huizen bouwen
 //                - het pillagerkamp aanvallen
 //    MANTEL    zo zie je eruit als villager, en je wordt sterk
-//    ZWAARD    het Koningszwaard
+//    ZWAARD    het Koningszwaard. In een gevecht kun je ermee GOOIEN
 //    DORPSBEL  tik erop en iedereen komt naar je toe
 //
 //  Soms vallen de pillagers jouw dorp aan. Dan beslis jij:
@@ -28,8 +28,8 @@ import { WETTEN, TOVERWOORDEN, MAX_EIGEN, MAX_LETTERS, standaardWetten, maakNetj
 //              villager_aanval, villager_verdedig, villager_test
 // ============================================================
 
-const VERSIE = "1.0.0";
-const SCEPTER = "vk:scepter", MANTEL = "vk:mantel", ZWAARD = "vk:zwaard";
+const VERSIE = "1.0.1";
+const SCEPTER = "vk:scepter", MANTEL = "vk:mantel", ZWAARD = "vk:zwaard", VLIEGZWAARD = "vk:gooizwaard";
 const SMARAGD = "minecraft:emerald";
 const BEWAAR = "vk:rijk";
 const T_LEGER = "vk_leger", T_VOLGT = "vk_volgt", T_WACHT = "vk_wacht", T_VIJAND = "vk_vijand";
@@ -45,6 +45,7 @@ let slag = null;         // het gevecht dat nu bezig is
 let beslissing = null;   // de koning moet kiezen: de pillagers komen eraan
 let laatsteFout = "";
 let laatsteFeestDag = -1;
+const vliegend = new Set();   // de zwaarden die nu door de lucht gaan
 const klik = new Map();
 const groet = new Map();
 
@@ -745,6 +746,7 @@ function trekTenStrijde(dit) {
         geluid(q, "raid.horn");
     }
     dit.fase = "wacht";
+    gooiTip();
     system.runTimeout(() => { if (slag === dit) allesVolgt(p); }, 10);
     system.runTimeout(() => { if (slag === dit) volgendeGolf(); }, 100);
 }
@@ -757,6 +759,7 @@ function startVerdediging(p) {
     const dit = slag = { soort: "verdediging", fase: "wacht", koning: p.name, golf: 0, golven: R.niveau >= 4 ? 3 : 2, levend: new Set(), sec: 0 };
     legerNaarHuis();
     zeg("§c§lALARM! §r§fDe pillagers komen over de weg naar de poort!");
+    gooiTip();
     for (const q of world.getAllPlayers()) {
         titel(q, "§4DE PILLAGERS KOMEN!", "§fverdedig de poort");
         geluid(q, "raid.horn");
@@ -885,6 +888,68 @@ function pillagersKomen(p) {
     ], verdedig);
     // Geen antwoord? De pillagers wachten niet eeuwig.
     system.runTimeout(verdedig, 1200);
+}
+
+// ============================================================
+//  HET ZWAARD GOOIEN
+//  Alleen in een gevecht: bij jouw dorp en in het pillagerkamp.
+//  Het zwaard draait rond, raakt iedereen op zijn weg en komt
+//  vanzelf terug. Je raakt het dus nooit kwijt.
+// ============================================================
+const GOOI_VER = 26;        // zoveel blokken ver
+const GOOI_SNEL = 1.3;      // blokken per tik
+const GOOI_SCHADE = 14;
+const GOOI_WACHT = 20;      // tikken tussen twee worpen
+const VLIEGT_DOOR = /air$|water|carpet|flower|poppy|dandelion|cornflower|grass$|fern|wheat|carrots|potatoes|sign|snow_layer|vine/;
+
+function gooiZwaard(p) {
+    if (!slag) {
+        probeer(() => p.onScreenDisplay.setActionBar("§7Je zwaard gooien kan alleen in een gevecht"));
+        return;
+    }
+    if (p.dimension.id !== "minecraft:overworld" || teSnel(p, "gooi", GOOI_WACHT)) return;
+    const kijk = p.getViewDirection(), hoofd = p.getHeadLocation();
+    const plek = { x: hoofd.x + kijk.x, y: hoofd.y - 0.4 + kijk.y, z: hoofd.z + kijk.z };
+    const z = probeer(() => ow().spawnEntity(VLIEGZWAARD, plek), "zwaard gooien");
+    if (!z) return;
+    vliegend.add(z.id);
+    const id = z.id, geraakt = new Set();
+    let ver = 0, terug = false, tik = 0;
+    geluid(p, "item.trident.throw");
+    const klaar = () => {
+        system.clearRun(lus);
+        vliegend.delete(id);
+        probeer(() => z.remove());
+    };
+    const lus = system.runInterval(() => {
+        if (++tik > 100 || !z.isValid || !p.isValid) { klaar(); return; }
+        if (!terug) {
+            const straks = { x: plek.x + kijk.x * GOOI_SNEL, y: plek.y + kijk.y * GOOI_SNEL, z: plek.z + kijk.z * GOOI_SNEL };
+            const blok = probeer(() => ow().getBlock(straks));
+            ver += GOOI_SNEL;
+            // Tegen een muur, of ver genoeg? Dan komt het zwaard terug.
+            if (!blok || !VLIEGT_DOOR.test(blok.typeId) || ver >= GOOI_VER) terug = true;
+            else Object.assign(plek, straks);
+        } else {
+            const doel = { x: p.location.x, y: p.location.y + 1.2, z: p.location.z }, d = afstand(plek, doel);
+            if (d < 2) { klaar(); geluid(p, "item.trident.return"); return; }
+            const stap = Math.min(1, GOOI_SNEL * 1.4 / d);
+            for (const as of ["x", "y", "z"]) plek[as] += (doel[as] - plek[as]) * stap;
+        }
+        probeer(() => z.teleport(plek));
+        for (const v of ow().getEntities({ tags: [T_VIJAND], location: plek, maxDistance: 5 })) {
+            const l = v.location;
+            if (geraakt.has(v.id) || Math.hypot(l.x - plek.x, l.z - plek.z) > 1.8 || plek.y < l.y - 1 || plek.y > l.y + 3.6) continue;
+            geraakt.add(v.id);
+            vonken("minecraft:electric_spark_particle", l, 6);
+            probeer(() => v.applyDamage(GOOI_SCHADE, { cause: "entityAttack", damagingEntity: p }), "zwaard raakt");
+            geluid(p, "item.trident.hit");
+        }
+    }, 1);
+}
+/** Aan het begin van een gevecht vertellen we hoe het werkt. */
+function gooiTip() {
+    zeg("§aTip: §fhou je Koningszwaard vast en gebruik het (lang drukken of rechtermuisknop) om het te §agooien§f! Het komt vanzelf terug.");
 }
 
 // ============================================================
@@ -1108,7 +1173,7 @@ function zelftest(p) {
     world.sendMessage("§5--- Villager Koning " + VERSIE + " ---");
     for (const id of [SCEPTER, MANTEL, ZWAARD]) r("item " + id, !!probeer(() => new ItemStack(id, 1), "item"));
     const l = p.location;
-    for (const s of Object.keys(VOLK).concat(Object.keys(ROVERS))) {
+    for (const s of Object.keys(VOLK).concat(Object.keys(ROVERS), "gooizwaard")) {
         const e = probeer(() => p.dimension.spawnEntity("vk:" + s, { x: l.x, y: l.y + 1, z: l.z }), "spawnen " + s);
         r("vk:" + s, !!e, e ? "" : laatsteFout);
         if (e) probeer(() => e.remove());
@@ -1144,9 +1209,10 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
 });
 
 world.afterEvents.itemUse.subscribe((ev) => {
-    if (!ev.itemStack || ev.itemStack.typeId !== SCEPTER) return;
-    const p = ev.source;
-    system.run(() => koningsMenu(p));
+    if (!ev.itemStack) return;
+    const p = ev.source, wat = ev.itemStack.typeId;
+    if (wat === SCEPTER) system.run(() => koningsMenu(p));
+    if (wat === ZWAARD) system.run(() => probeer(() => gooiZwaard(p), "zwaard gooien"));
 });
 
 // Tik op de dorpsbel: iedereen komt.
@@ -1156,14 +1222,15 @@ world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
     system.run(() => probeer(() => luidBel(p), "bel"));
 });
 
-// Tik je met de scepter op gras of een ander blok, dan telt dat ook. (Komt
+// Tik je met de scepter of het zwaard op gras of een ander blok, dan telt dat ook. (Komt
 // het ook nog als itemUse binnen, dan houdt teSnel de tweede tegen.)
 world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
-    if (!ev.itemStack || ev.itemStack.typeId !== SCEPTER) return;
+    if (!ev.itemStack || ![SCEPTER, ZWAARD].includes(ev.itemStack.typeId)) return;
+    const zwaard = ev.itemStack.typeId === ZWAARD;
     // Kisten, deuren, bedden en zo doen zelf al iets.
     if (/chest|barrel|furnace|table|anvil|stand|door|gate|button|lever|bed$|sign|bell|hopper|shulker/.test(ev.block.typeId)) return;
     const p = ev.player;
-    system.run(() => koningsMenu(p));
+    system.run(() => { if (zwaard) probeer(() => gooiZwaard(p), "zwaard gooien"); else koningsMenu(p); });
 });
 
 world.afterEvents.playerInteractWithEntity.subscribe((ev) => {
@@ -1205,6 +1272,7 @@ world.afterEvents.entityLoad.subscribe((ev) => {
         const e = ev.entity;
         if (!e.isValid) return;
         if (!e.typeId.startsWith("vk:")) return;
+        if (e.typeId === VLIEGZWAARD) { if (!vliegend.has(e.id)) e.remove(); return; }
         if (!R) laad();
         // Overgebleven van een vorig gevecht of een ouder leger? Weg ermee.
         if (e.hasTag(T_VIJAND) && !(slag && slag.levend.has(e.id))) e.remove();

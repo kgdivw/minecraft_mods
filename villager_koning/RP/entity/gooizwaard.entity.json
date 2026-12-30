@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vk:gooizwaard",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vk_gooizwaard"
+      },
+      "geometry": {
+        "default": "geometry.vk_gooizwaard"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "draaien": "animation.vk.draaien"
+      },
+      "scripts": {
+        "animate": [
+          "draaien"
+        ]
+      }
+    }
+  }
+}

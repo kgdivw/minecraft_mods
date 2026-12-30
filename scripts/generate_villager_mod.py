@@ -24,7 +24,7 @@ BP_DATA = "11c70d2c-4fce-489c-8351-487e1d55440a"
 BP_SCRIPT = "120cf372-ba1b-4f7c-a91b-1f5187601d72"
 RP_KOP = "5070afc0-e816-446e-8ef3-f8ab9ffbc584"
 RP_RES = "7b48e610-17b6-4410-84ee-ed36bbfc96cd"
-VERSIE = [1, 0, 0]
+VERSIE = [1, 0, 1]
 ENGINE = [1, 21, 0]
 
 
@@ -398,6 +398,9 @@ def maak_animaties():
         "animation.vk.golemslaan": {"loop": True, "bones": {
             arm: {"rotation": ["variable.attack_time > 0.0 ? -120 * math.sin(variable.attack_time * 180) : 0", 0, 0]}
             for arm in ("rightArm", "leftArm")}},
+        "animation.vk.draaien": {"loop": True, "bones": {
+            "zwaard": {"rotation": [0, "query.anim_time * 1080", 0]},
+        }},
         "animation.vk.beestslaan": {"loop": True, "bones": {
             "head": {"rotation": ["variable.attack_time > 0.0 ? -40 * math.sin(variable.attack_time * 180) : 0", 0, 0]},
         }},
@@ -844,6 +847,47 @@ def maak_items():
                     "minecraft:wearable": {"slot": "slot.armor.chest", "protection": 8}})
 
 
+def maak_gooizwaard():
+    """Het zwaard dat door de lucht draait. Het script (gooiZwaard) laat het vliegen."""
+    schrijf("BP/entities/gooizwaard.json", {"format_version": "1.20.0", "minecraft:entity": {
+        "description": {"identifier": "vk:gooizwaard", "is_spawnable": False, "is_summonable": True, "is_experimental": False},
+        "component_groups": {},
+        "components": {
+            "minecraft:type_family": {"family": ["vk_ding"]},
+            "minecraft:collision_box": {"width": 0.2, "height": 0.2},
+            "minecraft:health": {"value": 1, "max": 1},
+            "minecraft:physics": {"has_gravity": False, "has_collision": False},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]},
+            "minecraft:loot": {"table": "loot_tables/empty.json"},
+        },
+        "events": {}}})
+    schrijf("RP/entity/gooizwaard.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": "vk:gooizwaard",
+        "materials": {"default": "entity_alphatest"},
+        "textures": {"default": "textures/entity/vk_gooizwaard"},
+        "geometry": {"default": "geometry.vk_gooizwaard"},
+        "render_controllers": ["controller.render.default"],
+        "animations": {"draaien": "animation.vk.draaien"},
+        "scripts": {"animate": ["draaien"]}}}})
+    schrijf("RP/models/entity/vk_gooizwaard.geo.json", geo("geometry.vk_gooizwaard", 64, 32, [
+        {"name": "zwaard", "pivot": [0, 1, 0], "cubes": [
+            doos([-1.5, 0.5, -16], [3, 1, 18], [0, 0]),          # de kling
+            doos([-4, 0, 2], [8, 2, 2], [0, 20]),
+            doos([-0.5, 0.5, 4], [1, 1, 5], [44, 0]),
+            doos([-1, 0, 9], [2, 2, 2], [44, 8]),
+        ]}], (4, 2, 0)))
+    img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    vak(d, 0, 0, 42, 19, (60, 214, 120))
+    vak(d, 19, 0, 1, 18, (190, 250, 210))                       # een glimmende streep
+    vak(d, 0, 20, 20, 4, (246, 204, 64))
+    vak(d, 44, 0, 12, 6, (112, 80, 48))
+    vak(d, 44, 8, 8, 4, (246, 204, 64))
+    ruis(img, random.Random("gooizwaard"), 0.04)
+    bewaar(img, "RP/textures/entity/vk_gooizwaard.png")
+
+
 # ============================================================
 #  DE REST
 # ============================================================
@@ -887,6 +931,7 @@ def maak_rest():
     for sid, s in SOORTEN.items():
         regels.append("entity.vk:%s.name=%s" % (sid, s["naam"]))
         regels.append("item.spawn_egg.entity.vk:%s.name=%s" % (sid, s["naam"]))
+    regels.append("entity.vk:gooizwaard.name=Vliegend Koningszwaard")
     for taal in ("nl_NL", "en_US"):
         schrijf("RP/texts/%s.lang" % taal, "\n".join(regels) + "\n")
     schrijf("RP/texts/languages.json", ["en_US", "nl_NL"])
@@ -928,6 +973,7 @@ def main():
     maak_animaties()
     maak_mantel()
     maak_items()
+    maak_gooizwaard()
     maak_rest()
     maak_icoon()
     print("Klaar: %d soorten, %d modellen" % (len(SOORTEN), len(modellen)))
