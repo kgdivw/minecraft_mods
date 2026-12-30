@@ -435,10 +435,11 @@ jobs:
             - Je wordt wakker in een cel met een bed en een oven
             - De ijzeren deur gaat alleen open met de hendel aan de buitenkant
             - In de oven ligt een ijzeren pikhouweel: hak de muur met barsten kapot
-            - Een megagrote gevangenis met zeven opdrachten: doe er vier en de poort gaat open
+            - Een megagrote gevangenis met zeven opdrachten: verdien 6 sleutels en de poort gaat open
             - Spring over water, loop over groen, sluip langs een slapende wachter,
               zoek de weg in het riooldoolhof, kraak de code en voer Dikke Dirk koekjes
             - 24 agenten letten op: sluip, verstop je of ren! Gepakt? Je sleutels houd je
+            - Te moeilijk? `/function gevangenis_makkelijk`
             - Laat andere boeven los, dan leiden ze de politie af
             - Opnieuw? `/function gevangenis`. Werkt er iets niet? `/function gevangenis_test`
             - Makkelijkst: open `Gevangenis.mcworld`, daar zit alles al in en aan

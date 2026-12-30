@@ -10,7 +10,7 @@ import * as Plek from "./gevangenis.js";
 //  ijzeren pikhouweel...
 //
 //  Buiten je cel zijn zeven opdrachten. Elke opdracht geeft een
-//  sleutel en met vier sleutels gaat de poort open.
+//  sleutel; met genoeg sleutels gaat de poort open.
 //
 //  Overal loopt politie. Zien ze je, dan komen ze achter je aan.
 //  Pakken ze je, dan ga je terug naar je cel, maar je sleutels
@@ -18,11 +18,12 @@ import * as Plek from "./gevangenis.js";
 //
 //  Commando's: /function gevangenis        opnieuw beginnen
 //              /function gevangenis_bouw   nieuwe gevangenis hier
+//              /function gevangenis_makkelijk of gevangenis_moeilijk
 //              /function gevangenis_hulp   welke opdrachten zijn er nog?
 //              /function gevangenis_test   wat werkt er wel en niet?
 // ============================================================
 
-const VERSIE = "1.1.0";
+const VERSIE = "1.2.0";
 const SLEUTEL = "gv:sleutel";
 const KOEKJE = "minecraft:cookie";
 const HOUWEEL = "minecraft:iron_pickaxe";
@@ -30,12 +31,27 @@ const HOUWEELNAAM = "§r§6Ontsnap-pikhouweel";
 const BEWAAR = "gv:gevangenis", P_VRIJ = "gv:vrij", P_MODUS = "gv:modus", P_VOORTGANG = "gv:voortgang";
 const T_GEZOCHT = "gv_gezocht", T_JAAGT = "gv_jaagt", T_TOREN = "gv_toren", T_VRIJ = "gv_vrij", T_SLAPER = "gv_slaper", T_DIRK = "gv_dirk";
 
-const ZICHT = 10;            // zo ver ziet de politie je
-const ZICHT_SLUIP = 3.5;     // ... en zo ver als je sluipt
-const BEDENKTIJD = 15;       // zo lang (tikken) duurt het voor ze doorhebben wie je bent
-const KWIJT = 60;            // na 3 seconden niet gezien ben je ze kwijt
-const PAK = 1.4;             // zo dichtbij kunnen ze je pakken
-const KOEKJES = 3;           // zoveel wil Dikke Dirk er hebben
+// Hoe moeilijk is het? Kiezen kan met /function gevangenis_makkelijk of
+// /function gevangenis_moeilijk. Tijden zijn in tikken (20 per seconde).
+const NIVEAUS = {
+    makkelijk: {
+        naam: "§amakkelijk", sleutels: 4, koekjes: 3,
+        zicht: 10, sluip: 3.5,     // zo ver ziet de politie je (gewoon / als je sluipt)
+        bedenk: 15, kwijt: 60,     // zo snel herkennen ze je / zo lang blijven ze zoeken
+        pak: 1.4, jaag: "gv:jaag",
+        rood: 35, genade: 10,      // zo lang is een strook rood / zo lang mag je er nog af
+        streng: false              // streng: houweel kwijt, muur dicht, ook jagen in de kamers
+    },
+    moeilijk: {
+        naam: "§cmoeilijk", sleutels: 6, koekjes: 5,
+        zicht: 14, sluip: 5,
+        bedenk: 5, kwijt: 120,
+        pak: 1.7, jaag: "gv:jaag_snel",
+        rood: 55, genade: 6,
+        streng: true
+    }
+};
+const N = () => NIVEAUS[G && G.niveau] || NIVEAUS.moeilijk;
 
 const BOEVEN = ["boef", "boef_rood", "boef_oud"];
 const TIPS = [
@@ -44,7 +60,7 @@ const TIPS = [
     "In een opdrachtkamer laat de politie je met rust. Goede verstopplek!",
     "Haal de hendel naast een celdeur over! Dan rent die boef weg en let de politie op hem.",
     "Agenten kijken vooral naar voren. Loop achter ze langs!",
-    "Je hebt maar vier sleutels nodig. Sla gerust een moeilijke opdracht over.",
+    "Je hebt niet alle zeven sleutels nodig. Sla gerust een moeilijke opdracht over.",
     "Ik zit hier omdat ik alle koekjes van de burgemeester heb opgegeten."
 ];
 const ROEP = ["Hé! Jij daar! Blijf staan!", "ALARM! Een ontsnapping!", "Stop! Politie!", "Terug naar je cel, jij!"];
@@ -303,7 +319,7 @@ function boefTerug(nr) {
 function gaJagen(e) {
     if (e.hasTag(T_JAAGT) || e.hasTag(T_TOREN)) return;
     e.addTag(T_JAAGT);
-    probeer(() => e.triggerEvent("gv:jaag"));
+    probeer(() => e.triggerEvent(N().jaag));
 }
 function stopJacht(e) {
     if (!e.hasTag(T_JAAGT)) return;
@@ -323,7 +339,7 @@ function vrijZicht(van, naar) {
 function ziet(agent, p, jaagt) {
     const a = agent.getHeadLocation(), b = p.getHeadLocation(), d = afstand(a, b);
     const toren = agent.hasTag(T_TOREN);
-    let ver = p.isSneaking && !jaagt ? ZICHT_SLUIP : ZICHT;
+    let ver = p.isSneaking && !jaagt ? N().sluip : N().zicht;
     if (toren) ver += 4;
     if (d > ver) return false;
     // Agenten kijken naar voren, maar heel dichtbij horen ze je ook.
@@ -402,7 +418,8 @@ function begin(p, verder) {
     geluid(p, "random.anvil_land", 0.7);
     p.sendMessage("§6[Gevangenis] §fJe zit vast! De ijzeren deur gaat alleen open met de §ehendel aan de buitenkant§f.");
     p.sendMessage("§6[Gevangenis] §fKijk eens goed rond in je cel. Er ligt vast iets in de §eoven§f...");
-    p.sendMessage("§6[Gevangenis] §fBuiten je cel zijn §e" + Object.keys(Plek.OPDRACHTEN).length + " opdrachten§f. Elke opdracht geeft een sleutel. Met §e" + Plek.NODIG + " sleutels§f gaat de poort open!");
+    p.sendMessage("§6[Gevangenis] §fBuiten je cel zijn §e" + Object.keys(Plek.OPDRACHTEN).length + " opdrachten§f. Elke opdracht geeft een sleutel. Met §e" + N().sleutels + " sleutels§f gaat de poort open!");
+    p.sendMessage("§7Het staat op " + N().naam + "§7. Wisselen: §f/function gevangenis_" + (N().streng ? "makkelijk" : "moeilijk"));
     p.sendMessage("§7Onderin zie je waar je heen kunt. Sluip langs de politie en tik op boeven voor tips.");
 }
 function herstelCel(nr) {
@@ -417,7 +434,25 @@ function allesDicht() {
     zetPoort(false);
     vulKoekkisten();
     nieuweCode();
+    poortBorden();
     Plek.CELLEN.forEach((c, nr) => { if (vrijeBoeven.has(nr)) boefTerug(nr); else if (hendelOm(nr)) sluitCel(nr); });
+}
+
+function poortBorden() {
+    schrijfBord(ow(), hoek([5, 2, 55]), ["§lDE POORT", "Alleen open", "met " + N().sleutels, "sleutels!"]);
+    schrijfBord(ow(), hoek([-1, 2, 55]), ["Er zijn " + Object.keys(Plek.OPDRACHTEN).length, "opdrachten.", "Kies er zelf", N().sleutels + " uit!"]);
+}
+/** Een ander niveau kiezen: iedereen begint opnieuw. */
+function kiesNiveau(naam) {
+    if (!G || !klaar) { zeg("Er is nog geen gevangenis. Wacht even, of typ /function gevangenis_bouw."); return; }
+    G.niveau = naam;
+    G.record = null;             // een tijd op makkelijk telt niet mee voor moeilijk
+    bewaar();
+    for (const a of agenten()) stopJacht(a);
+    spelers.clear();
+    allesDicht();
+    zeg("De gevangenis staat nu op " + N().naam + "§f. Iedereen begint opnieuw!");
+    for (const q of world.getAllPlayers()) if (q.dimension.id === "minecraft:overworld") begin(q);
 }
 
 function gepakt(p, reden) {
@@ -428,11 +463,17 @@ function gepakt(p, reden) {
     s.argwaan = 0;
     p.removeTag(T_GEZOCHT);
     onthoud(p);
-    // De muur blijft kapot en je houdt je sleutels: je kunt meteen weer weg.
+    // Je sleutels houd je altijd. Is het moeilijk, dan ben je je pikhouweel
+    // kwijt en is de muur weer heel (er ligt wel een nieuwe in de oven).
+    if (N().streng) {
+        const c = rugzak(p);
+        for (let i = 0; c && i < c.size; i++) { const it = c.getItem(i); if (it && isHouweel(it)) c.setItem(i, undefined); }
+        herstelCel(s.cel);
+    }
     naarCel(p, s.cel);
     titel(p, "§cGEPAKT!", "§f" + (reden || "maar je sleutels heb je nog"));
     geluid(p, "mob.villager.no", 0.8);
-    p.sendMessage("§9Agent: §fZo, terug je cel in! §7(Je hebt nog steeds " + s.klaar.size + " sleutels.)");
+    p.sendMessage("§9Agent: §fZo, terug je cel in!" + (N().streng ? " En dat pikhouweel is van ons. De muur is ook weer dicht!" : "") + " §7(Je hebt nog steeds " + s.klaar.size + " sleutels.)");
 }
 
 function ontsnapt(p) {
@@ -482,10 +523,10 @@ function gehaald(p, id) {
     onthoud(p);
     geefSleutel(p);
     const n = s.klaar.size;
-    titel(p, "§6SLEUTEL " + n + "!", n >= Plek.NODIG ? "§aren naar de poort!" : "§fnog " + (Plek.NODIG - n) + " te gaan");
+    titel(p, "§6SLEUTEL " + n + "!", n >= N().sleutels ? "§aren naar de poort!" : "§fnog " + (N().sleutels - n) + " te gaan");
     geluid(p, "random.levelup");
     zeg("§e" + p.name + "§f heeft de opdracht §a" + Plek.OPDRACHTEN[id].naam + "§f gehaald!");
-    if (n === Plek.NODIG) p.sendMessage("§aJe hebt genoeg sleutels! De poort is helemaal in het zuiden.");
+    if (n === N().sleutels) p.sendMessage("§aJe hebt genoeg sleutels! De poort is helemaal in het zuiden.");
 }
 function opnieuw(p, id, tekst) {
     const m = midden(Plek.OPDRACHTEN[id].start);
@@ -504,12 +545,12 @@ function nieuweCode() {
     schrijfBord(ow(), hoek(Plek.CODEBORD), code.map((aan, i) => "§0" + (i + 1) + ": " + (aan ? "§2AAN" : "§4UIT")));
 }
 
-/** Rood of groen? Rood duurt 35 tikken, daarna 65 tikken groen. */
+/** Rood of groen? Elke strook begint om de 100 tikken opnieuw met rood. */
 const strookTijd = (i) => (system.currentTick + i * 25) % 100;
 const strookKleur = [];
 function kleurStroken() {
     Plek.STROKEN.forEach((x, i) => {
-        const naam = strookTijd(i) < 35 ? "roodwol" : "limoen";
+        const naam = strookTijd(i) < N().rood ? "roodwol" : "limoen";
         if (strookKleur[i] === naam) return;
         for (let dx = 0; dx < 2; dx++) for (let z = -45; z <= -33; z++) ow().getBlock(hoek([x + dx, 0, z])).setPermutation(blok(naam));
         strookKleur[i] = naam;
@@ -528,7 +569,7 @@ function kijkOpdrachten(p, s) {
         probeer(kleurStroken, "stroken");
         // Net rood geworden? Dan krijg je nog een halve seconde.
         const i = Plek.STROKEN.findIndex((x) => l.x >= x && l.x < x + 2);
-        if (i >= 0 && strookTijd(i) >= 10 && strookTijd(i) < 35) { opnieuw(p, "vloer", "Je stond op rood!"); return; }
+        if (i >= 0 && strookTijd(i) >= N().genade && strookTijd(i) < N().rood) { opnieuw(p, "vloer", "Je stond op rood!"); return; }
     }
     if (inKamer(p, O.slaper.kamer) && !s.klaar.has("slaper") && l.x > Plek.STIL_VANAF && vorige && !p.isSneaking
         && Math.sqrt((l.x - vorige.x) ** 2 + (l.z - vorige.z) ** 2) > 0.5) {
@@ -556,7 +597,7 @@ function richting(p, plek) {
     return kant + ", " + ver + " stappen";
 }
 function volgende(p, s) {
-    if (s.klaar.size >= Plek.NODIG) return { naam: "de poort", bij: [2, 1, 54] };
+    if (s.klaar.size >= N().sleutels) return { naam: "de poort", bij: [2, 1, 54] };
     const over = Object.keys(Plek.OPDRACHTEN).filter((id) => !s.klaar.has(id)).map((id) => Plek.OPDRACHTEN[id]);
     // De politiekamer is het spannendst: die raden we pas als laatste aan.
     over.sort((a, b) => (a.kamer ? 0 : 999) + afstand(midden(a.bij), p.location) - (b.kamer ? 0 : 999) - afstand(midden(b.bij), p.location));
@@ -565,7 +606,7 @@ function volgende(p, s) {
 function hulp(p) {
     const s = spelers.get(p.name);
     if (!s) { p.sendMessage("§eJe bent vrij! Typ /function gevangenis om opnieuw te beginnen."); return; }
-    p.sendMessage("§6--- Opdrachten: " + s.klaar.size + " van de " + Plek.NODIG + " sleutels ---");
+    p.sendMessage("§6--- Opdrachten: " + s.klaar.size + " van de " + N().sleutels + " sleutels ---");
     for (const id in Plek.OPDRACHTEN) {
         const o = Plek.OPDRACHTEN[id];
         p.sendMessage(s.klaar.has(id) ? "§a[klaar] " + o.naam : "§e" + o.naam + "§f: " + o.uitleg + " §7(" + richting(p, o.bij) + ")");
@@ -589,9 +630,10 @@ function speel() {
             continue;
         }
         kijkOpdrachten(p, s);
-        const rust = veilig(p);
-        let argwaan = false;
         const gezocht = p.hasTag(T_GEZOCHT);
+        // In de moeilijke stand rennen ze je ook een opdrachtkamer in achterna.
+        const rust = veilig(p) && !(N().streng && gezocht);
+        let argwaan = false;
         if (!rust) for (const a of politie) {
             const jaagt = gezocht && a.hasTag(T_JAAGT);
             // Zit deze agent achter een boef aan? Dan let hij minder op jou.
@@ -599,18 +641,18 @@ function speel() {
             if (afgeleid || !ziet(a, p, jaagt)) continue;
             argwaan = true;
             // Ze moeten je eerst even goed bekijken: dan kun je nog wegduiken.
-            if (!gezocht && s.argwaan < BEDENKTIJD) continue;
+            if (!gezocht && s.argwaan < N().bedenk) continue;
             s.gezien = nu;
             if (!gezocht && !p.hasTag(T_GEZOCHT)) {
                 p.addTag(T_GEZOCHT);
                 p.sendMessage((a.typeId === "gv:directeur" ? "§cDirecteur: §f" : "§9Agent: §f") + kies(ROEP));
                 titel(p, "§c!", "§czie dat je wegkomt!");
             }
-            if (jaagt && afstand(a.location, p.location) < PAK) { gepakt(p); break; }
+            if (jaagt && afstand(a.location, p.location) < N().pak) { gepakt(p); break; }
         }
         s.argwaan = argwaan ? s.argwaan + 5 : 0;
         if (p.hasTag(T_GEZOCHT)) {
-            if (nu - s.gezien > KWIJT) {
+            if (nu - s.gezien > N().kwijt) {
                 p.removeTag(T_GEZOCHT);
                 p.sendMessage("§aJe bent ze kwijt!");
             } else {
@@ -621,11 +663,11 @@ function speel() {
         // De poort gaat open voor wie genoeg sleutels heeft.
         const l = lokaal(p.location), P = Plek.POORT;
         if (!poortOpen && l.z > P.z - 4 && l.x > P.x1 - 2 && l.x < P.x2 + 3 && l.y < 4) {
-            if (s.klaar.size >= Plek.NODIG) {
+            if (s.klaar.size >= N().sleutels) {
                 zetPoort(true);
                 geluid(p, "random.door_open", 0.6);
-                p.sendMessage("§aKlik, klik, klik, klik! De poort gaat open. RENNEN!");
-            } else if (!teSnel(p, "poort", 100)) p.sendMessage("§eDe poort heeft " + Plek.NODIG + " sloten. Jij hebt nog maar " + s.klaar.size + " sleutels.");
+                p.sendMessage("§aKlik, klik, klik! De poort gaat open. RENNEN!");
+            } else if (!teSnel(p, "poort", 100)) p.sendMessage("§eDe poort heeft " + N().sleutels + " sloten. Jij hebt nog maar " + s.klaar.size + " sleutels.");
         }
     }
 
@@ -635,7 +677,7 @@ function speel() {
         if (!e) { vrijeBoeven.delete(nr); sluitCel(nr); continue; }
         const dicht = politie.filter((a) => !a.hasTag(T_TOREN)).sort((a, b) => afstand(a.location, e.location) - afstand(b.location, e.location)).slice(0, 3);
         for (const a of dicht) gaJagen(a);
-        if (dicht.length && afstand(dicht[0].location, e.location) < PAK) {
+        if (dicht.length && afstand(dicht[0].location, e.location) < N().pak) {
             boefTerug(nr);
             for (const p of wie) p.sendMessage("§9Agent: §fHebbes! Terug je cel in, boef.");
         }
@@ -653,7 +695,7 @@ function seconde() {
         const s = spelers.get(p.name);
         const stand = p.hasTag(T_GEZOCHT) ? "§c§lALARM! REN!" : s.argwaan > 0 ? "§6Ze kijken naar je!" : inCel(p, s.cel) ? "§7in je cel" : veilig(p) ? "§ahier ben je veilig" : p.isSneaking ? "§aje sluipt" : "§eniet gezien";
         const naar = volgende(p, s);
-        probeer(() => p.onScreenDisplay.setActionBar(stand + "§r §f" + klok(Date.now() - s.start) + " §6sleutels " + s.klaar.size + "/" + Plek.NODIG + "\n§7" + naar.naam + ": " + richting(p, naar.bij)));
+        probeer(() => p.onScreenDisplay.setActionBar(stand + "§r §f" + klok(Date.now() - s.start) + " §6sleutels " + s.klaar.size + "/" + N().sleutels + "\n§7" + naar.naam + ": " + richting(p, naar.bij)));
         if (!teSnel(p, "onthoud", 200)) onthoud(p);
         // Een glinstering boven het goud dat je nog niet hebt.
         for (const id in Plek.OPDRACHTEN) {
@@ -720,7 +762,7 @@ function bouwGevangenis(p) {
     wachtGeladen(o, () => bouw(ow(), Plek.plan(o), system, (pct) => {
         for (const q of world.getAllPlayers()) probeer(() => q.onScreenDisplay.setActionBar("§6Gevangenis bouwen... " + pct + "%"));
     }, (fouten, totaal) => {
-        G = { v: Plek.BOUWVERSIE, o: o, gen: G ? G.gen : 0, record: G && G.v === Plek.BOUWVERSIE ? G.record : null, draai: 0 };
+        G = { v: Plek.BOUWVERSIE, niveau: G ? G.niveau : undefined, o: o, gen: G ? G.gen : 0, record: G && G.v === Plek.BOUWVERSIE ? G.record : null, draai: 0 };
         const dicht = zoekDraai();
         Plek.CELLEN.forEach((c, nr) => zetDeur(nr, false));
         bezig = false;
@@ -775,6 +817,8 @@ function kijkCommando() {
         for (const q of world.getAllPlayers()) begin(q);
     });
     doe("hulp", () => { if (G && klaar) for (const q of world.getAllPlayers()) hulp(q); });
+    doe("makkelijk", () => kiesNiveau("makkelijk"));
+    doe("moeilijk", () => kiesNiveau("moeilijk"));
     doe("test", () => zelftest(p));
 }
 
@@ -862,11 +906,11 @@ function dirk(p) {
     const s = spelers.get(p.name), n = tel(p, KOEKJE);
     if (!s) return;
     if (s.klaar.has("honger")) p.sendMessage("§6Dikke Dirk: §fMmm, dat was lekker! Kijk ook eens op het bord achter mij, daar staat de code van het stroomhuis.");
-    else if (n >= KOEKJES) {
-        neem(p, KOEKJE, KOEKJES);
+    else if (n >= N().koekjes) {
+        neem(p, KOEKJE, N().koekjes);
         p.sendMessage("§6Dikke Dirk: §fKOEKJES! Dank je wel! Hier, deze sleutel heb ik gevonden.");
         gehaald(p, "honger");
-    } else p.sendMessage("§6Dikke Dirk: §fIk heb zo'n honger... Breng me " + KOEKJES + " koekjes! Ze liggen in de kisten op de binnenplaats. §7(je hebt er " + n + ")");
+    } else p.sendMessage("§6Dikke Dirk: §fIk heb zo'n honger... Breng me " + N().koekjes + " koekjes! Ze liggen in de kisten op de binnenplaats. §7(je hebt er " + n + ")");
 }
 const isVanOns = (e) => !!e && ("" + probeer(() => e.typeId)).startsWith("gv:");
 world.afterEvents.playerInteractWithEntity.subscribe((ev) => {

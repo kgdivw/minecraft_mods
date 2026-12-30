@@ -55,14 +55,13 @@ export const POORT = { x1: 1, x2: 3, y1: 1, y2: 4, z: 56 };
 //  kamer = hier laat de politie je met rust
 //  start = hier begin je opnieuw als het misgaat
 // ============================================================
-export const NODIG = 4;
 export const OPDRACHTEN = {
     sport: { naam: "Sportzaal", uitleg: "spring over het water naar het goud", bij: [-46, 1, -30], doel: [-23, 0, -39], start: [-47, 1, -39], kamer: { x1: -49, x2: -21, z1: -45, z2: -32 } },
     vloer: { naam: "Rood-Groen", uitleg: "loop alleen over groen, nooit over rood", bij: [-11, 1, -30], doel: [12, 0, -39], start: [-12, 1, -39], kamer: { x1: -13, x2: 13, z1: -45, z2: -32 } },
     slaper: { naam: "Slapende Wachter", uitleg: "SLUIP langs hem naar het goud", bij: [23, 1, -30], doel: [47, 0, -39], start: [23, 1, -39], kamer: { x1: 21, x2: 49, z1: -45, z2: -32 } },
     riool: { naam: "Riooldoolhof", uitleg: "zoek het goud in het doolhof onder de grond", bij: [-10, 1, 4], doel: [-20, -3, -11], kamer: { x1: -33, x2: -9, z1: -24, z2: 3, onder: true } },
     stroom: { naam: "Stroomhuis", uitleg: "zet de 4 hendels goed; de code hangt in de kantine", bij: [-30, 1, 18], kamer: { x1: -49, x2: -32, z1: 13, z2: 23 } },
-    honger: { naam: "Kantine", uitleg: "breng Dikke Dirk 3 koekjes uit de kisten op de binnenplaats", bij: [30, 1, 18], kamer: { x1: 32, x2: 49, z1: 13, z2: 23 } },
+    honger: { naam: "Kantine", uitleg: "breng Dikke Dirk koekjes uit de kisten op de binnenplaats", bij: [30, 1, 18], kamer: { x1: 32, x2: 49, z1: 13, z2: 23 } },
     kantoor: { naam: "Politiekamer", uitleg: "steel de sleutel van het goud, pas op voor de directeur", bij: [39, 1, 2], doel: [43, 0, -12] }
 };
 export const SLAPER = [44, 1, -42];
@@ -154,8 +153,8 @@ export function plan(o) {
     vul(0, 1, 56, 4, 6, 56, "diepsteen");
     vul(POORT.x1, POORT.y1, POORT.z, POORT.x2, POORT.y2, POORT.z, "tralie");
     vul(1, 0, 57, 3, 0, G.z2, "pad");
-    g.bordMuur(5, 2, 55, "n", ["§lDE POORT", "Alleen open", "met " + NODIG, "sleutels!"]);
-    g.bordMuur(-1, 2, 55, "n", ["Er zijn " + Object.keys(OPDRACHTEN).length, "opdrachten.", "Kies er zelf", NODIG + " uit!"]);
+    g.bordMuur(5, 2, 55, "n", ["§lDE POORT", "Alleen open", "met genoeg", "sleutels!"]);
+    g.bordMuur(-1, 2, 55, "n", ["Er zijn " + Object.keys(OPDRACHTEN).length, "opdrachten.", "Kies er zelf", "wat je doet!"]);
 
     // ---- de torens ----
     for (const [x, z] of [[-53, -47], [53, -47], [-53, 53], [53, 53]]) {
@@ -268,7 +267,7 @@ export function plan(o) {
     for (const x of [36, 40]) for (const z of [15, 21]) { vul(x, 1, z, x + 1, 1, z, "donker"); zet(x - 1, 1, z, "ton"); }
     zet(48, 1, 13, "oven"); zet(47, 1, 13, "werkbank"); zet(46, 1, 13, "taart");
     g.bordMuur(CODEBORD[0], CODEBORD[1], CODEBORD[2], "w", ["§lCODE", "", "", ""]);
-    g.bordMuur(31, 2, 16, "w", ["§lKANTINE", "Dikke Dirk", "wil 3 koekjes", "uit de kisten"]);
+    g.bordMuur(31, 2, 16, "w", ["§lKANTINE", "Dikke Dirk", "wil koekjes", "uit de kisten"]);
     KOEKKISTEN.forEach((k) => {
         g.kist(k[0], k[1], k[2], [["minecraft:cookie", 1]]);
         zet(k[0], 0, k[2], "licht");
