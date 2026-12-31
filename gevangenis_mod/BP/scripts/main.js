@@ -27,7 +27,7 @@ import * as Plek from "./gevangenis.js";
 //              /function gevangenis_test   wat werkt er wel en niet?
 // ============================================================
 
-const VERSIE = "1.4.0";
+const VERSIE = "1.5.0";
 const SLEUTEL = "gv:sleutel";
 const KOEKJE = "minecraft:cookie";
 const HOUWEEL = "minecraft:iron_pickaxe";
@@ -42,6 +42,7 @@ const NIVEAUS = {
         zicht: 10, sluip: 3.5,     // zo ver ziet de politie je (gewoon / als je sluipt)
         bedenk: 15, kwijt: 60,     // zo snel herkennen ze je / zo lang blijven ze zoeken
         pak: 1.4, jaag: "gv:jaag",
+        alarm: 22,                 // tot hoe ver de politie op het alarm afkomt
         rood: 35, genade: 10,      // zo lang is een strook rood / zo lang mag je er nog af
         streng: false              // streng: houweel kwijt, muur dicht, ook jagen in de kamers
     },
@@ -49,7 +50,7 @@ const NIVEAUS = {
         naam: "§emedium", knop: "§6Medium\n§86 sleutels, snelle politie", sleutels: 6, koekjes: 5,
         zicht: 14, sluip: 5,
         bedenk: 5, kwijt: 120,
-        pak: 1.7, jaag: "gv:jaag_snel",
+        pak: 1.7, jaag: "gv:jaag_snel", alarm: 200,      // 200 = de hele gevangenis
         rood: 55, genade: 6,
         streng: true
     },
@@ -57,7 +58,7 @@ const NIVEAUS = {
         naam: "§chard", knop: "§4Hard\n§8alle 7 sleutels, supersnelle politie", sleutels: 7, koekjes: 7,
         zicht: 18, sluip: 6.5,
         bedenk: 0, kwijt: 200,
-        pak: 2, jaag: "gv:jaag_hard",
+        pak: 2, jaag: "gv:jaag_hard", alarm: 200,
         rood: 65, genade: 5,
         streng: true
     }
@@ -89,7 +90,9 @@ const spelers = new Map();   // naam -> { cel, start, gepakt, gezien, klaar, arg
 // de binnenplaats) -> sinds welke tik. De politie jaagt ook op hen!
 const vrijeBoeven = new Map();
 const MAX_LOS = 2;           // zoveel boeven breken er hoogstens tegelijk zelf uit
-const BOEFTIJD = 900;        // na zoveel tikken geeft een boef het op
+const JAGERS = 5;            // zoveel agenten rennen achter een boef aan
+const BOEFPAK = 2.5;         // zo dichtbij is een boef gepakt (ruimer dan bij jou)
+const BOEFTIJD = 400;        // na zoveel tikken geeft een boef het op
 let volgendeUitbraak = 0;
 const klik = new Map();
 
@@ -334,6 +337,8 @@ function roep(plek, tekst) {
 /** Af en toe probeert een boef zelf te ontsnappen. Dan moet de politie erachteraan. */
 function boefBreektUit() {
     if (vrijeBoeven.size >= MAX_LOS) return;
+    // Is er groot alarm? Dan komt de politie eerst naar de speler.
+    if (N().alarm > 100 && bezigen().some((p) => p.hasTag(T_GEZOCHT))) return;
     const bezet = new Set([...spelers.values()].map((s) => s.cel));
     const nr = kies([...Plek.BOEFCELLEN.filter((c) => !bezet.has(c)), ...Plek.LUCHTEN.map((l, i) => "lucht" + i)].filter((k) => !vrijeBoeven.has(k)));
     const e = boefVan(nr);
@@ -759,7 +764,10 @@ function speel() {
             if (!gezocht && !p.hasTag(T_GEZOCHT)) {
                 p.addTag(T_GEZOCHT);
                 p.sendMessage((a.typeId === "gv:directeur" ? "§cDirecteur: §f" : "§9Agent: §f") + kies(ROEP));
-                titel(p, "§c!", "§czie dat je wegkomt!");
+                if (N().alarm > 100) {
+                    titel(p, "§cALARM!", "§calle politie komt naar je toe!");
+                    geluid(p, "raid.horn", 1);
+                } else titel(p, "§c!", "§czie dat je wegkomt!");
             }
             if (jaagt && afstand(a.location, p.location) < N().pak) { gepakt(p); break; }
         }
@@ -769,7 +777,7 @@ function speel() {
                 p.removeTag(T_GEZOCHT);
                 p.sendMessage("§aJe bent ze kwijt!");
             } else {
-                for (const a of politie) if (afstand(a.location, p.location) < 22) gaJagen(a);
+                for (const a of politie) if (afstand(a.location, p.location) < N().alarm) gaJagen(a);
                 if (nu % 10 < 5) geluid(p, "note.pling", nu % 20 < 10 ? 1.2 : 0.8);
             }
         }
@@ -791,9 +799,9 @@ function speel() {
         if (!e) { boefTerug(nr); continue; }
         // Wie al jaagt krijgt voorrang, anders wisselen ze steeds van agent.
         const ver = (a) => afstand(a.location, e.location) - (a.hasTag(T_JAAGT) ? 6 : 0);
-        const dicht = politie.filter((a) => !a.hasTag(T_TOREN)).sort((a, b) => ver(a) - ver(b)).slice(0, 3);
+        const dicht = politie.filter((a) => !a.hasTag(T_TOREN)).sort((a, b) => ver(a) - ver(b)).slice(0, JAGERS);
         for (const a of dicht) { gaJagen(a); opJacht.add(a.id); }
-        if (dicht.some((a) => afstand(a.location, e.location) < N().pak)) boefGepakt(nr);
+        if (dicht.some((a) => afstand(a.location, e.location) < BOEFPAK)) boefGepakt(nr);
         else if (nu - vrijeBoeven.get(nr) > BOEFTIJD) {
             roep(e.location, "§6Boef: §fPfff, ik ben moe. Ik geef het op!");
             boefTerug(nr);

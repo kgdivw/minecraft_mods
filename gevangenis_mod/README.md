@@ -34,6 +34,7 @@ Dan geldt de keuze voor iedereen. Elk niveau heeft zijn eigen record.
 | Ze herkennen je | na bijna een seconde | heel snel | meteen |
 | Ze zoeken je nog | 3 seconden | 6 seconden | 10 seconden |
 | Rennen | rustig | snel | supersnel |
+| Alarm | alleen politie in de buurt komt | alle agenten komen meteen naar je toe | alle agenten komen meteen naar je toe |
 | Opdrachtkamers | altijd veilig | alleen als je niet gezocht wordt | alleen als je niet gezocht wordt |
 | Gepakt | houweel en gat blijven | houweel weg, muur weer dicht | houweel weg, muur weer dicht |
 

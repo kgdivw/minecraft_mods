@@ -59,7 +59,7 @@
           "priority": 1,
           "must_see": false,
           "reselect_targets": true,
-          "within_radius": 32.0,
+          "within_radius": 128.0,
           "entity_types": [
             {
               "filters": {
@@ -67,7 +67,7 @@
                 "subject": "other",
                 "value": "gv_gezocht"
               },
-              "max_dist": 32
+              "max_dist": 128
             },
             {
               "filters": {
@@ -75,9 +75,13 @@
                 "subject": "other",
                 "value": "gv_vrij"
               },
-              "max_dist": 32
+              "max_dist": 128
             }
           ]
+        },
+        "minecraft:follow_range": {
+          "value": 128,
+          "max": 128
         }
       },
       "gv:jacht_hard": {
@@ -90,7 +94,7 @@
           "priority": 1,
           "must_see": false,
           "reselect_targets": true,
-          "within_radius": 32.0,
+          "within_radius": 128.0,
           "entity_types": [
             {
               "filters": {
@@ -98,7 +102,7 @@
                 "subject": "other",
                 "value": "gv_gezocht"
               },
-              "max_dist": 32
+              "max_dist": 128
             },
             {
               "filters": {
@@ -106,9 +110,13 @@
                 "subject": "other",
                 "value": "gv_vrij"
               },
-              "max_dist": 32
+              "max_dist": 128
             }
           ]
+        },
+        "minecraft:follow_range": {
+          "value": 128,
+          "max": 128
         }
       }
     },

@@ -20,7 +20,7 @@
       },
       "gv:rennen": {
         "minecraft:movement": {
-          "value": 0.3
+          "value": 0.2
         },
         "minecraft:behavior.random_stroll": {
           "priority": 1,
